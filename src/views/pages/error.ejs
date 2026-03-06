@@ -1,0 +1,89 @@
+<main class="flex-grow flex items-center justify-center py-20 px-4 bg-gray-50 dark:bg-gray-950 relative overflow-hidden min-h-[70vh]">
+  <!-- Advanced Background Decorations -->
+  <div class="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-blue-500/10 dark:bg-blue-600/5 rounded-full blur-[120px] pointer-events-none animate-pulse"></div>
+  <div class="absolute bottom-[-20%] right-[-10%] w-[500px] h-[500px] bg-red-500/10 dark:bg-red-600/5 rounded-full blur-[120px] pointer-events-none animate-pulse" style="animation-delay: 2s;"></div>
+
+  <div class="max-w-xl w-full text-center z-10">
+    <div class="mb-10 relative inline-block">
+      <!-- Glow effect behind status code -->
+      <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/20 to-red-500/20 blur-2xl rounded-full scale-150 opacity-50"></div>
+      
+      <div class="text-[140px] font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-gray-900 to-gray-400 dark:from-white dark:to-gray-700 leading-none select-none drop-shadow-2xl">
+        <%= statusCode %>
+      </div>
+      
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 mt-4">
+        <% if (statusCode === 404) { %>
+          <span class="material-symbols-outlined text-[100px] text-blue-500/80 dark:text-blue-400/80 drop-shadow-lg animate-bounce-slow">search_off</span>
+        <% } else if (statusCode === 403) { %>
+          <span class="material-symbols-outlined text-[100px] text-red-500/80 dark:text-red-400/80 drop-shadow-lg animate-shake">lock_person</span>
+        <% } else { %>
+          <span class="material-symbols-outlined text-[100px] text-amber-500/80 dark:text-amber-400/80 drop-shadow-lg">report_problem</span>
+        <% } %>
+      </div>
+    </div>
+
+    <h2 class="text-4xl font-extrabold text-gray-900 dark:text-white mb-4 tracking-tight">
+      <%= statusCode === 404 ? 'Không tìm thấy trang' : (statusCode === 403 ? 'Truy cập bị từ chối' : 'Đã có lỗi xảy ra') %>
+    </h2>
+    
+    <p class="text-lg text-gray-600 dark:text-gray-400 mb-10 max-w-md mx-auto leading-relaxed">
+      <%= message || 'Trang bạn đang tìm kiếm có thể đã bị xóa, thay đổi tên hoặc tạm thời không khả dụng.' %>
+    </p>
+
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-5">
+      <a href="/" class="group flex items-center justify-center gap-2 w-full sm:w-auto px-10 py-4 bg-[#135bec] text-white rounded-2xl font-bold hover:bg-blue-700 transition-all shadow-xl shadow-blue-500/30 hover:shadow-blue-500/40 active:scale-[0.98] transform hover:-translate-y-1">
+        <span class="material-icons-outlined">home</span>
+        Về trang chủ
+      </a>
+      <button id="back-btn" class="group flex items-center justify-center gap-2 w-full sm:w-auto px-10 py-4 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border-2 border-gray-100 dark:border-gray-700 rounded-2xl font-bold hover:bg-gray-50 dark:hover:bg-gray-700 transition-all shadow-sm hover:shadow-md active:scale-[0.98] transform hover:-translate-y-1">
+        <span class="material-icons-outlined transition-transform group-hover:-translate-x-1">arrow_back</span>
+        Quay lại trang trước
+      </button>
+    </div>
+
+    <button type="button" onclick="console.log(history.length)">hello</button>
+
+    <% if (typeof stack !== 'undefined' && stack) { %>
+      <div class="mt-16 text-left group">
+        <button onclick="document.getElementById('error-stack').classList.toggle('hidden')" class="text-xs font-semibold text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors uppercase tracking-widest flex items-center gap-2">
+          <span class="material-icons-outlined text-sm">code</span>
+          Chi tiết lỗi kĩ thuật (Dành cho nhà phát triển)
+        </button>
+        <div id="error-stack" class="hidden mt-4 p-6 bg-gray-900 dark:bg-black/40 rounded-2xl text-left overflow-x-auto border border-gray-800 backdrop-blur-sm">
+          <code class="text-xs font-mono text-emerald-400 whitespace-pre leading-relaxed">
+            <%= stack %>
+          </code>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<script>
+  document.getElementById('back-btn').addEventListener('click', function() {
+    if (history.length > 1) {
+      history.back();
+    } else {
+      window.location.href = '/';
+    }
+  });
+</script>
+
+<style>
+  @keyframes bounce-slow {
+    0%, 100% { transform: translateY(-5%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+    50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+  }
+  .animate-bounce-slow {
+    animation: bounce-slow 3s infinite;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .animate-shake {
+    animation: shake 0.5s infinite;
+  }
+</style>

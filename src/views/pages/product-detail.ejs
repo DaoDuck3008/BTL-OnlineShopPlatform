@@ -1,0 +1,294 @@
+<main class="container mx-auto px-4 py-8 lg:py-12">
+    <!-- Breadcrumbs -->
+    <nav aria-label="Breadcrumb" class="flex text-xs text-gray-500 dark:text-gray-400 mb-8">
+        <ol class="inline-flex items-center space-x-1 md:space-x-2">
+            <li class="inline-flex items-center">
+                <a class="inline-flex items-center hover:text-primary dark:hover:text-white" href="/">Trang chủ</a>
+            </li>
+            <% if (product.category) { %>
+            <li>
+                <div class="flex items-center">
+                    <span class="material-icons text-[16px] mx-1">chevron_right</span>
+                    <a class="hover:text-primary dark:hover:text-white" href="/shop?category=<%= product.category_id %>"><%= product.category.category_name %></a>
+                </div>
+            </li>
+            <% } %>
+            <li aria-current="page">
+                <div class="flex items-center">
+                    <span class="material-icons text-[16px] mx-1">chevron_right</span>
+                    <span class="text-gray-900 dark:text-white font-medium"><%= product.product_name %></span>
+                </div>
+            </li>
+        </ol>
+    </nav>
+
+    <div class="lg:grid lg:grid-cols-2 lg:gap-12 xl:gap-16">
+        <!-- Left Column: Product Gallery -->
+        <div class="flex flex-col-reverse lg:flex-row gap-4 mb-8 lg:mb-0">
+            <!-- Thumbnail Strip -->
+            <div class="flex lg:flex-col gap-4 overflow-x-auto lg:overflow-visible no-scrollbar w-full lg:w-24">
+                <% product.images.forEach((img, index) => { %>
+                <button class="thumbnail-btn flex-shrink-0 w-20 h-24 lg:w-full lg:h-32 rounded-lg border-2 <%= index === 0 ? 'border-primary' : 'border-transparent' %> overflow-hidden hover:border-gray-300 transition-all"
+                        onclick="changeMainImage('<%= img.image_url %>', this)">
+                    <img alt="Thumbnail <%= index + 1 %>" class="w-full h-full object-cover" src="<%= img.image_url %>">
+                </button>
+                <% }) %>
+            </div>
+
+            <!-- Main Image -->
+            <div class="flex-1 rounded-xl bg-gray-50 dark:bg-gray-800 overflow-hidden aspect-[4/5] relative group">
+                <img id="main-product-image" alt="<%= product.product_name %>" 
+                     class="w-full h-full object-cover object-center transform transition-transform duration-500 group-hover:scale-105" 
+                     src="<%= mainThumbnail %>">
+                <% if ((new Date() - new Date(product.created_at)) < (7 * 24 * 60 * 60 * 1000)) { %>
+                <div class="absolute top-4 left-4">
+                    <span class="px-2 py-1 text-xs font-bold text-white bg-primary rounded uppercase tracking-wider">Mới</span>
+                </div>
+                <% } %>
+            </div>
+        </div>
+
+        <!-- Right Column: Product Info -->
+        <div class="flex flex-col">
+            <h1 class="text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-2 leading-tight">
+                <%= product.product_name %>
+            </h1>
+            
+            <div class="flex items-center gap-4 mb-6">
+                <span id="display-price" class="text-2xl font-semibold text-primary" data-base-price="<%= product.base_price %>">
+                    <%= formatVND(product.base_price) %>
+                </span>
+                <div class="flex items-center text-yellow-400">
+                    <% for(let i=1; i<=5; i++) { %>
+                        <span class="material-icons text-sm"><%= i <= Math.floor(reviews.average) ? 'star' : (i - reviews.average < 1 ? 'star_half' : 'star_outline') %></span>
+                    <% } %>
+                    <span class="text-sm text-gray-500 ml-1">(<%= reviews.total %> đánh giá)</span>
+                </div>
+            </div>
+
+            <p class="text-gray-600 dark:text-gray-300 mb-8 leading-relaxed">
+                <%= product.description %>
+            </p>
+
+            <!-- Color Selection -->
+            <div class="mb-6">
+                <h3 class="text-sm font-medium text-gray-900 dark:text-white mb-3">
+                    Màu sắc: <span id="selected-color-name" class="text-gray-500 font-normal">Chưa chọn</span>
+                </h3>
+                <div class="flex gap-3">
+                    <% colors.forEach(color => { %>
+                    <label class="relative cursor-pointer group">
+                        <input class="peer sr-only color-radio" name="color" type="radio" value="<%= color.name %>" onchange="updateSelection()">
+                        <span class="block w-8 h-8 rounded-full border border-gray-200 dark:border-gray-700 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-primary transition-all"
+                              style="background-color: <%= color.code %>" title="<%= color.name %>"></span>
+                    </label>
+                    <% }) %>
+
+                </div>
+            </div>
+
+            <!-- Size Selection -->
+            <div class="mb-8">
+                <div class="flex justify-between mb-3">
+                    <h3 class="text-sm font-medium text-gray-900 dark:text-white">
+                        Kích thước: <span id="selected-size-name" class="text-gray-500 font-normal">Chưa chọn</span>
+                    </h3>
+                    <button class="text-sm text-primary hover:underline" onclick="toggleSizeGuide()">Bảng quy đổi size</button>
+                </div>
+                <div class="grid grid-cols-4 gap-3">
+                    <% sizes.forEach(size => { %>
+                    <label class="cursor-pointer group">
+                        <input class="peer sr-only size-radio" name="size" type="radio" value="<%= size %>" onchange="updateSelection()">
+                        <div class="h-12 flex items-center justify-center rounded-lg border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white hover:border-primary peer-checked:border-primary peer-checked:bg-primary/5 peer-checked:text-primary transition-all font-medium">
+                            <%= size %>
+                        </div>
+                    </label>
+                    <% }) %>
+                </div>
+            </div>
+
+            <!-- Quantity & Add to Cart -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-6">
+                <div class="flex items-center border border-gray-200 dark:border-gray-700 rounded-lg h-12 w-32 bg-white dark:bg-gray-800">
+                    <button class="w-10 h-full flex items-center justify-center text-gray-500 hover:text-primary transition-colors" onclick="adjustQuantity(-1)">
+                        <span class="material-icons text-base">remove</span>
+                    </button>
+                    <input id="quantity-input" class="w-12 h-full text-center border-none bg-transparent text-gray-900 dark:text-white font-medium focus:ring-0 p-0" 
+                           readonly type="text" value="1">
+                    <button class="w-10 h-full flex items-center justify-center text-gray-500 hover:text-primary transition-colors" onclick="adjustQuantity(1)">
+                        <span class="material-icons text-base">add</span>
+                    </button>
+                </div>
+                <button id="add-to-cart-btn" class="flex-1 bg-primary hover:bg-primary-hover text-white h-12 rounded-lg font-semibold tracking-wide transition-colors flex items-center justify-center gap-2 shadow-lg shadow-primary/20">
+                    <span class="material-icons text-[20px]">shopping_cart</span>
+                    THÊM VÀO GIỎ HÀNG
+                </button>
+            </div>
+
+            <!-- Stock status -->
+            <div id="stock-status" class="hidden items-center gap-2 text-sm mb-8">
+                <span id="stock-dot" class="w-2 h-2 rounded-full"></span>
+                <span id="stock-text"></span>
+            </div>
+
+            <!-- Info Tabs -->
+            <div class="border-t border-gray-100 dark:border-gray-800 pt-8">
+                <div class="flex gap-6 mb-4 overflow-x-auto pb-2 no-scrollbar border-b border-gray-100 dark:border-gray-800">
+                    <button class="tab-btn pb-3 text-sm font-semibold text-primary border-b-2 border-primary" onclick="switchTab('detail', this)">
+                        Mô tả chi tiết
+                    </button>
+                </div>
+                <div id="tab-content" class="prose prose-sm prose-slate dark:prose-invert max-w-none text-gray-600 dark:text-gray-300">
+                    <p><%= product.description %></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Products -->
+    <section class="mt-20 border-t border-gray-100 dark:border-gray-800 pt-16">
+        <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-8">Sản phẩm tương tự</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+            <!-- Blank as requested -->
+            <p class="text-gray-500 italic col-span-full text-center">Đang cập nhật sản phẩm liên quan...</p>
+        </div>
+    </section>
+</main>
+
+<script>
+    // Data from server
+    const variants = <%- JSON.stringify(product.variants) %>;
+    console.log('Product Variants from server:', variants);
+    
+    function formatMoney(amount) {
+
+        return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+    }
+
+    function changeMainImage(url, btn) {
+        document.getElementById('main-product-image').src = url;
+        document.querySelectorAll('.thumbnail-btn').forEach(b => b.classList.remove('border-primary'));
+        btn.classList.add('border-primary');
+    }
+
+    function adjustQuantity(change) {
+        const input = document.getElementById('quantity-input');
+        let val = parseInt(input.value) + change;
+        if (val < 1) val = 1;
+        input.value = val;
+    }
+
+    function updateSelection() {
+        const selectedColorInput = document.querySelector('input[name="color"]:checked');
+        const selectedSizeInput = document.querySelector('input[name="size"]:checked');
+        
+        const selectedColor = selectedColorInput ? selectedColorInput.value : null;
+        const selectedSize = selectedSizeInput ? selectedSizeInput.value : null;
+
+        if (selectedColor) {
+            document.getElementById('selected-color-name').innerText = selectedColor;
+        }
+        if (selectedSize) {
+            document.getElementById('selected-size-name').innerText = selectedSize;
+        }
+
+        // Price and Stock update
+        const displayPrice = document.getElementById('display-price');
+        const stockStatus = document.getElementById('stock-status');
+        const stockDot = document.getElementById('stock-dot');
+        const stockText = document.getElementById('stock-text');
+
+        if (selectedColor && selectedSize) {
+            const variant = variants.find(v => v.color === selectedColor && v.size === selectedSize);
+            
+            if (variant) {
+                // Update Price
+                displayPrice.innerText = formatMoney(variant.unique_price);
+                
+                // Update Stock
+                stockStatus.classList.remove('hidden');
+                stockStatus.classList.add('flex');
+                
+                // Lấy số lượng từ bảng Stock thông qua quan hệ association
+                const q = variant.stock ? variant.stock.quantity : 0;
+
+                if (q > 0) {
+
+                    stockDot.className = 'w-2 h-2 rounded-full bg-green-500';
+                    stockText.className = 'text-green-600 dark:text-green-400';
+                    stockText.innerText = `Còn ${q} sản phẩm`;
+                } else {
+                    stockDot.className = 'w-2 h-2 rounded-full bg-red-500';
+                    stockText.className = 'text-red-600 dark:text-red-400';
+                    stockText.innerText = 'Hết hàng';
+                }
+
+
+                // Optional: Update image if variant has specific image
+                if (variant.image) {
+                    document.getElementById('main-product-image').src = variant.image;
+                }
+            }
+        } else {
+            // Revert to base price if not both selected
+            displayPrice.innerText = formatMoney(displayPrice.dataset.basePrice);
+            stockStatus.classList.add('hidden');
+            stockStatus.classList.remove('flex');
+        }
+    }
+
+    // Add to Cart Functionality
+    const addToCartBtn = document.getElementById('add-to-cart-btn');
+    if (addToCartBtn) {
+        addToCartBtn.addEventListener('click', async () => {
+            const selectedColor = document.querySelector('input[name="color"]:checked');
+            const selectedSize = document.querySelector('input[name="size"]:checked');
+            const quantity = parseInt(document.getElementById('quantity-input').value);
+
+            if (!selectedColor || !selectedSize) {
+                showToast('Vui lòng chọn Màu sắc và Kích cỡ trước khi thêm vào giỏ hàng', 'warning');
+                return;
+            }
+
+            const variant = variants.find(v => v.color === selectedColor.value && v.size === selectedSize.value);
+            if (!variant) {
+                showToast('Biến thể không tồn tại', 'error');
+                return;
+            }
+
+            // Check stock
+            const stock = variant.stock ? variant.stock.quantity : 0;
+            if (stock <= 0) {
+                showToast('Sản phẩm hiện đang hết hàng', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/cart/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ variantId: variant.variant_id, quantity })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    const goToCart = await showConfirm('Đã thêm vào giỏ hàng thành công! Bạn có muốn đi tới giỏ hàng không?', 'Thành công');
+                    if (goToCart) {
+                        window.location.href = '/cart';
+                    }
+                } else {
+                    if (response.status === 401) {
+                        window.location.href = '/auth/login';
+                    } else {
+                        showToast(result.message || 'Có lỗi xảy ra', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error adding to cart:', error);
+                showToast('Có lỗi xảy ra khi kết nối server', 'error');
+            }
+
+        });
+    }
+</script>
+

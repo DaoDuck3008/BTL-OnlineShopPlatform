@@ -1,0 +1,63 @@
+<div class="py-12 bg-[#f6f6f8] dark:bg-[#0f0f1a] flex items-center justify-center p-4 transition-colors duration-300">
+  <div class="w-full max-w-2xl bg-white dark:bg-[#1a1a2e] rounded-3xl p-8 md:p-12 border border-gray-100 dark:border-slate-800 shadow-2xl text-gray-800 dark:text-slate-200 transition-colors duration-300">
+    
+    <div class="mb-10 text-center">
+      <h1 class="text-4xl md:text-5xl font-extrabold mb-2">
+        <span class="bg-gradient-to-r from-[#6C63FF] via-[#FF6584] to-[#43D9A2] bg-clip-text text-transparent">
+          ClothingShop
+        </span>
+      </h1>
+      <p class="text-slate-500 font-medium tracking-wide uppercase text-[10px]">Tailwind CSS v4 & MVC Diagnostics</p>
+    </div>
+
+    <div class="space-y-4">
+      <!-- Status Items -->
+      <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#12122a] rounded-2xl border border-gray-100 dark:border-slate-800/50">
+        <span class="text-gray-500 dark:text-slate-400 font-medium">🚀 Express Server</span>
+        <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-bold rounded-full border border-emerald-500/20 uppercase">Running</span>
+      </div>
+
+      <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-[#12122a] rounded-2xl border border-gray-100 dark:border-slate-800/50">
+        <span class="text-gray-500 dark:text-slate-400 font-medium">🐘 PostgreSQL DB</span>
+        <% if (locals.dbStatus === 'connected') { %>
+          <span class="px-3 py-1 bg-emerald-500/10 text-emerald-400 text-xs font-bold rounded-full border border-emerald-500/20 uppercase">Connected</span>
+        <% } else { %>
+          <span class="px-3 py-1 bg-pink-500/10 text-pink-400 text-xs font-bold rounded-full border border-pink-500/20 uppercase">Error</span>
+        <% } %>
+      </div>
+
+      <% if (locals.dbError) { %>
+        <div class="p-4 bg-pink-500/5 border border-pink-500/10 rounded-2xl">
+          <p class="text-pink-400 text-xs font-mono break-all line-clamp-2"><%= dbError %></p>
+        </div>
+      <% } %>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div class="p-4 bg-gray-50 dark:bg-[#12122a] rounded-2xl border border-gray-100 dark:border-slate-800/50">
+          <p class="text-gray-400 dark:text-slate-500 text-[10px] uppercase font-bold mb-1 tracking-wider">Node Env</p>
+          <p class="text-[#6C63FF] font-bold"><%= locals.nodeEnv || 'development' %></p>
+        </div>
+        <div class="p-4 bg-gray-50 dark:bg-[#12122a] rounded-2xl border border-gray-100 dark:border-slate-800/50">
+          <p class="text-gray-400 dark:text-slate-500 text-[10px] uppercase font-bold mb-1 tracking-wider">Uptime</p>
+          <p class="text-gray-700 dark:text-slate-300 font-bold"><%= locals.uptime || '0s' %></p>
+        </div>
+      </div>
+
+      <!-- Auth Links -->
+      <div class="grid grid-cols-2 gap-4 mt-6">
+        <a href="/auth/login" class="flex flex-col items-center justify-center p-6 bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 rounded-2xl border border-gray-100 dark:border-white/10 transition-all group">
+          <span class="material-icons-outlined text-blue-500 mb-2 group-hover:scale-110 transition-transform">login</span>
+          <span class="text-sm font-bold text-gray-700 dark:text-slate-200">Đăng nhập</span>
+        </a>
+        <a href="/auth/register" class="flex flex-col items-center justify-center p-6 bg-gray-50 dark:bg-white/5 hover:bg-gray-100 dark:hover:bg-white/10 rounded-2xl border border-gray-100 dark:border-white/10 transition-all group">
+          <span class="material-icons-outlined text-pink-500 mb-2 group-hover:scale-110 transition-transform">person_add</span>
+          <span class="text-sm font-bold text-gray-700 dark:text-slate-200">Đăng ký</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-10 pt-8 border-t border-slate-800/50 text-center text-slate-600 text-[11px]">
+      <p>Project initialized with MVC • Sequelize • Tailwind CSS v4</p>
+    </div>
+  </div>
+</div>

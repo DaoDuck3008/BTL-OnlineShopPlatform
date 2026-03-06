@@ -1,0 +1,20 @@
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: clothing_shop_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-clothing_shop_db}
+      POSTGRES_USER: ${DB_USER:-shop_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-shop_password}
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+
+

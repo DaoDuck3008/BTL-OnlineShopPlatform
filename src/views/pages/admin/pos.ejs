@@ -1,0 +1,635 @@
+<style>
+    /* Custom Scrollbar */
+    .pos-content ::-webkit-scrollbar { width: 5px; height: 5px; }
+    .pos-content ::-webkit-scrollbar-track { background: transparent; }
+    .pos-content ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .pos-content ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .hide-scroll::-webkit-scrollbar { display: none; }
+    
+    /* Animations */
+    @keyframes slideUp {
+        from { transform: translateY(10px); opacity: 0; }
+        to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.3s ease-out forwards; }
+    
+    /* Layout Adjustments for Admin Integration */
+    .pos-main-container {
+        height: calc(100vh - 64px); /* Subtract header height */
+    }
+</style>
+
+<div class="flex flex-col lg:flex-row overflow-hidden pos-main-container pos-content bg-slate-100 dark:bg-gray-900">
+    <!-- LEFT: PRODUCT SELECTION (60%) -->
+    <section class="flex-1 lg:flex-[0.6] flex flex-col h-full border-r border-slate-200 dark:border-gray-800 bg-white dark:bg-gray-900 relative">
+        <!-- Search & Filter Bar -->
+        <div class="px-6 py-4 bg-white dark:bg-gray-900 shrink-0 z-20 space-y-4 border-b border-slate-100 dark:border-gray-800">
+            <div class="relative group">
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <span class="material-icons-outlined text-slate-400 group-focus-within:text-blue-600">search</span>
+                </div>
+                <input id="product-search" class="block w-full pl-11 pr-4 py-3 border-none ring-1 ring-slate-200 dark:ring-gray-700 rounded-xl bg-slate-50 dark:bg-gray-800 text-sm focus:ring-2 focus:ring-blue-600 shadow-none placeholder-slate-400 transition-all" placeholder="Tìm kiếm tên sản phẩm, mã vạch (F1)..." type="text" autocomplete="off"/>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="openCategoryModal()" class="flex items-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-gray-800 text-slate-600 dark:text-slate-300 rounded-xl text-sm font-bold hover:bg-slate-200 dark:hover:bg-gray-700 transition-all border border-slate-200 dark:border-gray-700 relative">
+                    <span class="material-icons-outlined text-lg">filter_list</span>
+                    Danh mục
+                    <span id="category-badge" class="hidden absolute -top-2 -right-2 w-5 h-5 bg-blue-600 text-white text-[10px] items-center justify-center rounded-full border-2 border-white dark:border-gray-900">0</span>
+                </button>
+                <div id="selected-categories-preview" class="flex gap-2 overflow-x-auto hide-scroll text-[10px] font-bold text-slate-400">
+                    <!-- Selected labels will appear here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div class="flex-1 overflow-y-auto p-6">
+            <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-4">Danh sách sản phẩm</h3>
+            <div id="product-grid" class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+                <!-- Data loaded via JS -->
+                <div class="col-span-full flex flex-col items-center justify-center py-20 text-slate-400">
+                    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mb-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM: VARIANT SELECTION (Hidden by default) -->
+        <div id="variant-section" style="display: none;" class="h-0 shrink-0 bg-white dark:bg-gray-800 border-t border-slate-200 dark:border-gray-700 flex flex-col transition-all duration-300 overflow-hidden shadow-[0_-10px_30px_rgba(0,0,0,0.05)] z-30">
+            <!-- Variant Header -->
+            <div class="flex border-b border-slate-100 dark:border-gray-700 px-6 py-3 items-center justify-between bg-slate-50/50 dark:bg-gray-800/50">
+                <div class="flex items-center gap-4">
+                    <div id="selected-product-img-container" class="w-12 h-12 rounded-xl bg-white overflow-hidden border border-slate-200 shrink-0 shadow-sm">
+                        <img id="selected-product-img" src="" class="w-full h-full object-cover">
+                    </div>
+                    <div>
+                        <h3 id="selected-product-name" class="font-black text-slate-800 dark:text-white text-sm">Tên sản phẩm</h3>
+                        <p class="text-[10px] text-slate-400 font-bold">Vui lòng chọn biến thể để thêm vào giỏ</p>
+                    </div>
+                </div>
+                <button onclick="closeVariantSection()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                    <span class="material-icons-outlined">close</span>
+                </button>
+            </div>
+            
+            <!-- Variant Table -->
+            <div class="flex-1 overflow-y-auto">
+                <table class="w-full text-sm text-left border-separate border-spacing-0">
+                    <thead class="text-[10px] text-slate-400 uppercase tracking-widest bg-white dark:bg-gray-800 sticky top-0 z-10">
+                        <tr>
+                            <th class="px-6 py-3 font-black border-b border-slate-100 dark:border-gray-700">Phân loại</th>
+                            <th class="px-6 py-3 font-black text-center border-b border-slate-100 dark:border-gray-700">Tồn kho</th>
+                            <th class="px-6 py-3 font-black text-center border-b border-slate-100 dark:border-gray-700">Giá bán</th>
+                            <th class="px-6 py-3 font-black text-right border-b border-slate-100 dark:border-gray-700">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="variant-list" class="divide-y divide-slate-50 dark:divide-gray-700">
+                        <!-- Data loaded via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- RIGHT: CART & CHECKOUT (40%) -->
+    <section class="flex-1 lg:flex-[0.4] flex flex-col h-full bg-slate-50 dark:bg-gray-950 lg:p-6 overflow-hidden">
+        <div class="flex-1 flex flex-col bg-white dark:bg-gray-900 rounded-[2rem] border border-slate-200 dark:border-gray-800 shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden relative">
+            <!-- Cart Header -->
+            <div class="px-6 py-5 mt-2 border-b border-slate-50 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 shrink-0">
+                <div>
+                    <h2 class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider">Hóa đơn bán hàng</h2>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                        <span id="order-id" class="text-[10px] text-slate-400 font-mono font-bold tracking-tighter">ORD-<%= Date.now().toString().slice(-8) %></span>
+                    </div>
+                </div>
+                <button onclick="clearCart()" class="text-slate-400 hover:text-red-500 transition-all p-2 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/10">
+                    <span class="material-icons-outlined text-xl">delete_sweep</span>
+                </button>
+            </div>
+
+            <!-- Customer Section -->
+            <div class="px-6 py-5 mt-2 bg-slate-50 dark:bg-gray-800/30 border-b border-slate-100 dark:border-gray-800 shrink-0">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Khách hàng</label>
+                        <div class="relative">
+                            <input id="customer-name" class="w-full pl-9 pr-3 py-2.5 text-xs font-bold border-slate-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-blue-600 transition-all" placeholder="Khách lẻ" type="text" value="Khách lẻ"/>
+                            <span class="material-icons-outlined absolute left-3 top-2.5 text-slate-400 text-lg">person</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Số điện thoại</label>
+                        <div class="relative">
+                            <input id="customer-phone" class="w-full pl-9 pr-3 py-2.5 text-xs font-bold border-slate-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 focus:ring-2 focus:ring-blue-600 transition-all" placeholder="090..." type="text"/>
+                            <span class="material-icons-outlined absolute left-3 top-2.5 text-slate-400 text-lg">phone_iphone</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Items -->
+            <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-6 space-y-6 scroll-smooth">
+                <!-- Empty state -->
+                <div class="flex flex-col items-center justify-center h-full text-slate-300">
+                    <span class="material-icons-outlined text-6xl mb-4 opacity-10 font-thin">shopping_bag</span>
+                    <p class="text-sm font-bold opacity-30 italic">Giỏ hàng đang trống</p>
+                </div>
+            </div>
+
+            <!-- Footer: Total & Actions -->
+            <div class="bg-white dark:bg-gray-900 border-t border-slate-100 dark:border-gray-800 p-6 space-y-5 shrink-0">
+                <!-- Payment Method -->
+                <div class="space-y-3">
+                    <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest">Hình thức thanh toán</label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <button onclick="setPaymentMethod('CASH')" id="pay-cash" class="payment-method-btn flex items-center justify-center gap-3 py-3 px-4 rounded-xl border-2 border-blue-600 bg-blue-50/50 dark:bg-blue-900/20 text-blue-600 font-black shadow-sm transition-all" data-method="CASH">
+                            <span class="material-icons-outlined text-lg">payments</span>
+                            CASH
+                        </button>
+                        <button onclick="setPaymentMethod('VNPAY')" id="pay-vnpay" class="payment-method-btn flex items-center justify-center gap-3 py-3 px-4 rounded-xl border border-slate-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-slate-500 dark:text-gray-400 font-bold hover:border-blue-600 hover:text-blue-600 transition-all" data-method="VNPAY">
+                            <span class="material-icons-outlined text-lg">qr_code</span>
+                            VNPAY
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Totals -->
+                <div class="bg-slate-50 dark:bg-gray-800/50 rounded-2xl p-5 space-y-3">
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+                        <span>Tổng sản phẩm (<span id="cart-count">0</span>)</span>
+                        <span id="cart-subtotal" class="text-slate-800 dark:text-white font-black">0đ</span>
+                    </div>
+                    <div class="flex justify-between items-center text-xs font-bold text-slate-500">
+                        <span>Giảm giá</span>
+                        <span class="text-red-500">-0đ</span>
+                    </div>
+                    <div class="pt-3 border-t border-slate-200 dark:border-gray-700 flex justify-between items-center">
+                        <span class="text-xs font-black text-slate-800 dark:text-white uppercase tracking-tighter">Số tiền phải thu</span>
+                        <span id="cart-total" class="text-2xl font-black text-blue-600">0đ</span>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button onclick="checkout()" id="checkout-btn" class="w-full py-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-black text-lg shadow-2xl shadow-blue-500/40 active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span>HOÀN TẤT GIAO DỊCH</span>
+                    <span class="material-icons-outlined text-white/50">arrow_forward</span>
+                </button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Category Filter Modal -->
+<div id="category-modal" class="fixed inset-0 z-[110] hidden flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] overflow-hidden transform animate-in zoom-in-95 border border-slate-100 dark:border-gray-700 flex flex-col">
+        <div class="px-6 py-4 border-b border-slate-50 dark:border-gray-700 flex justify-between items-center bg-slate-50/50 dark:bg-gray-800/50 shrink-0">
+            <h3 class="font-black text-slate-800 dark:text-white uppercase tracking-widest text-sm">Lọc theo danh mục</h3>
+            <button onclick="closeCategoryModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
+                <span class="material-icons-outlined">close</span>
+            </button>
+        </div>
+        
+        <div class="p-6 overflow-y-auto flex-1" id="category-checkbox-list">
+            <label class="flex items-center gap-3 p-3 mb-4 rounded-xl hover:bg-slate-50 dark:hover:bg-gray-700/50 cursor-pointer transition-colors border border-transparent hover:border-slate-100 dark:hover:border-gray-600">
+                <input type="checkbox" onchange="toggleSelectAll(this)" id="select-all-categories" class="w-5 h-5 rounded-lg border-slate-300 text-blue-600 focus:ring-blue-500">
+                <span class="text-sm font-bold text-slate-700 dark:text-slate-200">Tất cả danh mục</span>
+            </label>
+            
+            <div class="h-px bg-slate-100 dark:bg-gray-700 mb-6"></div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                <% categories.forEach(cat => { %>
+                    <label class="category-item-label flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50 dark:hover:bg-gray-700/50 cursor-pointer transition-colors border border-transparent hover:border-slate-100 dark:hover:border-gray-600">
+                        <input type="checkbox" name="category" value="<%= cat.category_id %>" data-name="<%= cat.category_name %>" 
+                               onchange="updateSelectionUI()"
+                               class="category-checkbox w-5 h-5 rounded-lg border-slate-300 text-blue-600 focus:ring-blue-500">
+                        <span class="text-sm font-medium text-slate-600 dark:text-slate-300 truncate" title="<%= cat.category_name %>"><%= cat.category_name %></span>
+                    </label>
+                <% }) %>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-slate-50 dark:border-gray-700 flex gap-3 shrink-0">
+            <button onclick="resetCategoryFilter()" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-gray-700 transition-all">
+                Làm mới
+            </button>
+            <button onclick="applyCategoryFilter()" class="flex-1 py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-black shadow-lg shadow-blue-500/20 transition-all">
+                Áp dụng
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Utility -->
+<div id="toast-pos" class="fixed bottom-8 right-8 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+<script>
+    // State
+    let cart = JSON.parse(localStorage.getItem('pos_cart')) || [];
+    let products = [];
+    let selectedCategories = []; // Array of IDs
+    let currentSearch = '';
+    let currentPaymentMethod = 'CASH';
+    let activeProductId = null;
+
+    // DOM Elements
+    const productGrid = document.getElementById('product-grid');
+    const productSearch = document.getElementById('product-search');
+    const variantSection = document.getElementById('variant-section');
+    const variantList = document.getElementById('variant-list');
+    const cartItems = document.getElementById('cart-items');
+    const cartCountEl = document.getElementById('cart-count');
+    const cartSubtotalEl = document.getElementById('cart-subtotal');
+    const cartTotalEl = document.getElementById('cart-total');
+    const checkoutBtn = document.getElementById('checkout-btn');
+
+    // Init
+    document.addEventListener('DOMContentLoaded', () => {
+        fetchProducts();
+        renderCart();
+        
+        // Search handler
+        let searchTimeout;
+        productSearch.addEventListener('input', (e) => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                currentSearch = e.target.value;
+                fetchProducts();
+            }, 300);
+        });
+
+        // Hotkeys
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'F1') {
+                e.preventDefault();
+                productSearch.focus();
+            }
+        });
+    });
+
+    // Fetch Products
+    async function fetchProducts() {
+        try {
+            const categoryParam = selectedCategories.length > 0 ? selectedCategories.join(',') : '';
+            const res = await fetch(`/admin/pos/products?keyword=${currentSearch}&categoryId=${categoryParam}`);
+            const data = await res.json();
+            if (data.success) {
+                products = data.products;
+                renderProducts();
+            }
+        } catch (error) {
+            showToast('Lỗi tải sản phẩm', 'error');
+        }
+    }
+
+    // Render Product Cards
+    function renderProducts() {
+        if (!products.length) {
+            productGrid.innerHTML = '<div class=\"col-span-full flex flex-col items-center justify-center py-20 text-slate-300\"><span class=\"material-icons-outlined text-6xl mb-2 opacity-20\">inventory_2</span><p class=\"font-bold opacity-30\">Không tìm thấy sản phẩm</p></div>';
+            return;
+        }
+
+        let html = '';
+        products.forEach(p => {
+            const thumbnail = p.images?.find(img => img.is_thumbnail)?.image_url || '/images/default-product.jpg';
+            const isActive = activeProductId === p.product_id;
+            
+            html += `
+                <div onclick=\"selectProduct('${p.product_id}')\" 
+                     class=\"bg-white dark:bg-gray-800 rounded-2xl shadow-sm border ${isActive ? 'product-card-active' : 'border-slate-100 dark:border-gray-700'} overflow-hidden cursor-pointer hover:shadow-xl transition-all duration-300 group relative\">
+                    <div class=\"aspect-square bg-slate-50 dark:bg-gray-700 relative overflow-hidden\">
+                        <img class=\"w-full h-full object-cover group-hover:scale-105 transition-transform duration-500\" src=\"${thumbnail}\">
+                        ${isActive ? '<div class=\"absolute inset-0 bg-blue-600/10 flex items-center justify-center\"><span class=\"material-icons-outlined text-blue-600 text-4xl animate-slide-up\">check_circle</span></div>' : ''}
+                    </div>
+                    <div class=\"p-3 ${isActive ? 'bg-blue-50/50 dark:bg-blue-900/20' : ''}\">
+                        <h3 class=\"text-[11px] font-bold text-slate-800 dark:text-white truncate mb-1\">${p.product_name}</h3>
+                        <div class=\"flex items-center justify-between\">
+                            <span class=\"text-blue-600 font-black text-xs\">${new Intl.NumberFormat('vi-VN').format(p.base_price)}đ</span>
+                            <span class=\"text-[9px] text-slate-400 font-bold uppercase\">${p.category?.category_name || 'N/A'}</span>
+                        </div>
+                    </div>
+                </div>`;
+        });
+        productGrid.innerHTML = html;
+    }
+
+    // Category Multi-select logic
+    function openCategoryModal() {
+        document.getElementById('category-modal').classList.remove('hidden');
+        document.getElementById('category-modal').classList.add('flex');
+    }
+
+    function closeCategoryModal() {
+        document.getElementById('category-modal').classList.add('hidden');
+        document.getElementById('category-modal').classList.remove('flex');
+    }
+
+    function toggleSelectAll(checkbox) {
+        const checkboxes = document.querySelectorAll('.category-checkbox');
+        checkboxes.forEach(cb => cb.checked = checkbox.checked);
+        updateSelectionUI();
+    }
+
+    function updateSelectionUI() {
+        const checkboxes = document.querySelectorAll('.category-checkbox');
+        const selectedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+        const badge = document.getElementById('category-badge');
+        
+        if (selectedCount > 0) {
+            badge.textContent = selectedCount;
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+
+        // Update "Select All" state
+        document.getElementById('select-all-categories').checked = selectedCount === checkboxes.length && checkboxes.length > 0;
+    }
+
+    function applyCategoryFilter() {
+        const checkboxes = document.querySelectorAll('.category-checkbox');
+        selectedCategories = Array.from(checkboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+            
+        // Show labels preview
+        const preview = document.getElementById('selected-categories-preview');
+        const selectedNames = Array.from(checkboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.dataset.name);
+            
+        if (selectedNames.length > 0) {
+            preview.innerHTML = selectedNames.slice(0, 3).map(name => 
+                `<span class="bg-blue-50 dark:bg-blue-900/40 text-blue-600 px-2 py-0.5 rounded-lg border border-blue-100 dark:border-blue-800">${name}</span>`
+            ).join('') + (selectedNames.length > 3 ? `<span class="px-1">+${selectedNames.length - 3}</span>` : '');
+        } else {
+            preview.innerHTML = '';
+        }
+
+        fetchProducts();
+        closeCategoryModal();
+    }
+
+    function resetCategoryFilter() {
+        const checkboxes = document.querySelectorAll('.category-checkbox');
+        checkboxes.forEach(cb => cb.checked = false);
+        document.getElementById('select-all-categories').checked = false;
+        selectedCategories = [];
+        updateSelectionUI();
+        applyCategoryFilter();
+    }
+
+    // Select Product & Show Variants
+    function selectProduct(productId) {
+        activeProductId = productId;
+        const product = products.find(p => p.product_id === productId);
+        if (!product) return;
+
+        // Update UI
+        renderProducts(); // Refresh active state
+        
+        // Show Variant Section
+        variantSection.style.display = 'flex';
+        setTimeout(() => {
+            variantSection.style.height = '320px';
+        }, 10);
+        
+        // Header info
+        const thumbnail = product.images?.find(img => img.is_thumbnail)?.image_url || '/images/default-product.jpg';
+        document.getElementById('selected-product-img').src = thumbnail;
+        document.getElementById('selected-product-name').textContent = product.product_name;
+
+        // Variant list
+        let html = '';
+        product.variants.forEach(v => {
+            const isOutOfStock = (v.stock?.quantity || 0) <= 0;
+            const isLowStock = !isOutOfStock && (v.stock?.quantity || 0) < 10;
+            const variantImg = v.image || thumbnail; // Fallback to product thumbnail if variant image is missing
+            
+            html += `
+                <tr class=\"hover:bg-slate-50 dark:hover:bg-gray-700/50 transition-colors ${isOutOfStock ? 'opacity-50' : ''}\">
+                    <td class=\"px-6 py-4\">
+                        <div class=\"flex items-center gap-4\">
+                            <div class=\"w-12 h-12 rounded-xl bg-white dark:bg-gray-800 overflow-hidden border border-slate-100 dark:border-gray-700 shadow-sm shrink-0\">
+                                <img src=\"${variantImg}\" class=\"w-full h-full object-cover\" onerror=\"this.src='/images/default-product.jpg'\">
+                            </div>
+                            <div class=\"flex flex-col\">
+                                <span class=\"font-black text-slate-800 dark:text-slate-100 text-sm\">${v.color} - ${v.size}</span>
+                                <span class=\"text-[9px] text-slate-400 font-bold uppercase tracking-widest\">SKU: ${v.sku || 'N/A'}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td class=\"px-6 py-4 text-center\">
+                        <span class=\"font-black text-xs ${isOutOfStock ? 'text-red-500' : isLowStock ? 'text-orange-500' : 'text-slate-700 dark:text-slate-300'}\">
+                            ${v.stock?.quantity || 0}
+                        </span>
+                        ${isLowStock && !isOutOfStock ? '<span class=\"text-[8px] text-orange-500 block font-bold uppercase tracking-tighter\">Sắp hết</span>' : ''}
+                        ${isOutOfStock ? '<span class=\"text-[8px] text-red-500 block font-bold uppercase tracking-tighter\">Hết hàng</span>' : ''}
+                    </td>
+                    <td class=\"px-6 py-4 text-center\">
+                        <span class=\"font-black text-blue-600 text-xs\">${new Intl.NumberFormat('vi-VN').format(product.base_price)}đ</span>
+                    </td>
+                    <td class=\"px-6 py-4 text-right\">
+                        <button onclick=\"addToCart('${v.variant_id}', '${product.product_name}', ${product.base_price}, '${v.size}', '${v.color}', '${variantImg}')\" 
+                                class=\"inline-flex items-center justify-center px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-lg shadow-blue-500/20 transition-all active:scale-90 ${isOutOfStock ? 'hidden' : ''}\">
+                            <span class=\"material-icons-outlined text-sm mr-1.5\">add_shopping_cart</span>
+                            Thêm
+                        </button>
+                    </td>
+                </tr>`;
+        });
+        variantList.innerHTML = html;
+        
+        // Auto scroll to variant section
+        variantSection.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    }
+
+    function closeVariantSection() {
+        activeProductId = null;
+        variantSection.style.height = '0';
+        setTimeout(() => {
+            variantSection.style.display = 'none';
+        }, 300);
+        renderProducts();
+    }
+
+    // Cart Operations
+    function addToCart(variantId, productName, price, size, color, image) {
+        const product = products.find(p => p.product_id === activeProductId);
+        const variant = product?.variants.find(v => v.variant_id === variantId);
+        
+        // Basic stock check
+        if (variant && variant.stock && variant.stock.quantity <= 0) {
+            showToast('Sản phẩm đã hết hàng', 'error');
+            return;
+        }
+
+        const existingItem = cart.find(item => item.variantId === variantId);
+        if (existingItem) {
+            existingItem.quantity += 1;
+        } else {
+            cart.push({ variantId, productName, price, size, color, image, quantity: 1 });
+        }
+        
+        saveAndRender();
+        showToast(`Đã thêm ${productName}`, 'success');
+    }
+
+    function updateQuantity(variantId, delta) {
+        const item = cart.find(i => i.variantId === variantId);
+        if (item) {
+            item.quantity += delta;
+            if (item.quantity <= 0) {
+                removeFromCart(variantId);
+            } else {
+                saveAndRender();
+            }
+        }
+    }
+
+    function removeFromCart(variantId) {
+        cart = cart.filter(item => item.variantId !== variantId);
+        saveAndRender();
+    }
+
+    function clearCart() {
+        if (cart.length === 0) return;
+        if (confirm('Làm mới giỏ hàng?')) {
+            cart = [];
+            saveAndRender();
+        }
+    }
+
+    function saveAndRender() {
+        localStorage.setItem('pos_cart', JSON.stringify(cart));
+        renderCart();
+    }
+
+    function renderCart() {
+        if (cart.length === 0) {
+            cartItems.innerHTML = '<div class=\"flex flex-col items-center justify-center h-full text-slate-300\"><span class=\"material-icons-outlined text-6xl mb-4 opacity-10\">shopping_bag</span><p class=\"text-sm font-bold opacity-30 italic\">Giỏ hàng đang trống</p></div>';
+            cartCountEl.textContent = '0';
+            cartSubtotalEl.textContent = '0đ';
+            cartTotalEl.textContent = '0đ';
+            checkoutBtn.disabled = true;
+            return;
+        }
+
+        checkoutBtn.disabled = false;
+        let total = 0;
+        let count = 0;
+        let html = '';
+
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+            count += item.quantity;
+
+            html += `
+                <div class=\"flex gap-4 items-start group animate-slide-up bg-white dark:bg-gray-800 p-3 rounded-2xl border border-slate-50 dark:border-gray-700 shadow-sm\">
+                    <div class=\"w-16 h-16 rounded-xl bg-slate-50 dark:bg-gray-700 overflow-hidden shrink-0 border border-slate-100 dark:border-gray-600\">
+                        <img class=\"w-full h-full object-cover\" src=\"${item.image}\">
+                    </div>
+                    <div class=\"flex-1 min-w-0\">
+                        <div class=\"flex justify-between items-start\">
+                            <h4 class=\"text-xs font-black text-slate-800 dark:text-white truncate pr-2\">${item.productName}</h4>
+                            <button onclick=\"removeFromCart('${item.variantId}')\" class=\"text-slate-300 hover:text-red-500 transition-all\">
+                                <span class=\"material-icons-outlined text-lg\">close</span>
+                            </button>
+                        </div>
+                        <p class=\"text-[10px] font-bold text-slate-400 mt-0.5 uppercase tracking-tighter\">${item.size} • ${item.color}</p>
+                        <div class=\"flex justify-between items-center mt-3\">
+                            <div class=\"flex items-center gap-1 border border-slate-100 dark:border-gray-700 rounded-lg bg-slate-50 dark:bg-gray-800 p-0.5\">
+                                <button onclick=\"updateQuantity('${item.variantId}', -1)\" class=\"w-6 h-6 flex items-center justify-center hover:bg-white dark:hover:bg-gray-700 text-slate-400 font-black rounded-md\">-</button>
+                                <span class=\"w-8 text-center text-xs font-black text-slate-700 dark:text-white\">${item.quantity}</span>
+                                <button onclick=\"updateQuantity('${item.variantId}', 1)\" class=\"w-6 h-6 flex items-center justify-center hover:bg-white dark:hover:bg-gray-700 text-blue-600 font-black rounded-md\">+</button>
+                            </div>
+                            <span class=\"font-black text-slate-900 dark:text-white text-sm\">${new Intl.NumberFormat('vi-VN').format(itemTotal)}đ</span>
+                        </div>
+                    </div>
+                </div>`;
+        });
+
+        cartItems.innerHTML = html;
+        cartCountEl.textContent = count;
+        const formattedTotal = new Intl.NumberFormat('vi-VN').format(total) + 'đ';
+        cartSubtotalEl.textContent = formattedTotal;
+        cartTotalEl.textContent = formattedTotal;
+    }
+
+    // Checkout
+    async function checkout() {
+        if (cart.length === 0) return;
+        
+        const customerName = document.getElementById('customer-name').value || 'Khách lẻ';
+        const customerPhone = document.getElementById('customer-phone').value || '';
+        const totalAmount = cart.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+        
+        const orderData = {
+            items: cart,
+            paymentMethod: currentPaymentMethod,
+            totalAmount,
+            customerInfo: { name: customerName, phone: customerPhone }
+        };
+
+        checkoutBtn.disabled = true;
+        checkoutBtn.innerHTML = '<div class=\"animate-spin rounded-full h-5 w-5 border-b-2 border-white\"></div><span class=\"font-black\">ĐANG XỬ LÝ...</span>';
+
+        try {
+            const res = await fetch('/admin/pos/checkout', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                showToast(`Đơn hàng #${data.order.order_id.toString().slice(0, 8).toUpperCase()} hoàn tất!`, 'success');
+                cart = [];
+                saveAndRender();
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            } else {
+                showToast(data.message || 'Lỗi thanh toán', 'error');
+            }
+        } catch (error) {
+            showToast('Lỗi hệ thống', 'error');
+        } finally {
+            checkoutBtn.disabled = false;
+            checkoutBtn.innerHTML = '<span>HOÀN TẤT GIAO DỊCH</span><span class=\"material-icons-outlined text-white/50\">arrow_forward</span>';
+        }
+    }
+
+    function setPaymentMethod(method) {
+        currentPaymentMethod = method;
+        document.querySelectorAll('.payment-method-btn').forEach(btn => {
+            if (btn.dataset.method === method) {
+                btn.classList.add('border-blue-600', 'bg-blue-50/50', 'dark:bg-blue-900/20', 'text-blue-600');
+                btn.classList.remove('border-slate-200', 'dark:border-gray-700', 'bg-white', 'dark:bg-gray-800', 'text-slate-500', 'dark:text-gray-400');
+            } else {
+                btn.classList.remove('border-blue-600', 'bg-blue-50/50', 'dark:bg-blue-900/20', 'text-blue-600');
+                btn.classList.add('border-slate-200', 'dark:border-gray-700', 'bg-white', 'dark:bg-gray-800', 'text-slate-500', 'dark:text-gray-400');
+            }
+        });
+    }
+
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-pos');
+        const toast = document.createElement('div');
+        const colorClass = type === 'success' ? 'bg-blue-600 shadow-blue-500/20' : 'bg-red-600 shadow-red-500/20';
+        const icon = type === 'success' ? 'check_circle' : 'error';
+        
+        toast.className = `${colorClass} text-white px-6 py-4 rounded-2xl shadow-xl flex items-center gap-3 animate-slide-up pointer-events-auto`;
+        toast.innerHTML = `<span class=\"material-icons-outlined text-xl\">${icon}</span><span class=\"font-black text-xs uppercase tracking-widest\">${message}</span>`;
+        
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(-20px)';
+            toast.style.transition = 'all 0.3s ease';
+            setTimeout(() => toast.remove(), 300);
+        }, 3000);
+    }
+</script>

@@ -1,0 +1,29 @@
+<div class="page-profile">
+  <div class="container">
+    <h1 class="page-title">👤 Hồ sơ cá nhân</h1>
+    <div class="profile-card">
+      <div class="profile-avatar">
+        <% if (user.avatar) { %>
+          <img src="<%= user.avatar %>" alt="Avatar" class="avatar-img" id="avatar-img" />
+        <% } else { %>
+          <div class="avatar-placeholder" id="avatar-placeholder">
+            <%= user.fullName ? user.fullName.charAt(0).toUpperCase() : 'U' %>
+          </div>
+        <% } %>
+      </div>
+      <div class="profile-info">
+        <h2><%= user.fullName %></h2>
+        <p class="profile-email">✉️ <%= user.email %></p>
+        <% if (user.phone) { %><p>📞 <%= user.phone %></p><% } %>
+        <% if (user.address) { %><p>📍 <%= user.address %></p><% } %>
+        <span class="role-badge role-<%= user.role %>">
+          <%= user.role === 'admin' ? '🛡️ Admin' : '👤 Khách hàng' %>
+        </span>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <a href="/orders" class="btn btn-outline" id="view-orders-btn">📦 Xem đơn hàng</a>
+    </div>
+  </div>
+</div>

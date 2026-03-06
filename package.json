@@ -1,0 +1,54 @@
+{
+  "name": "clothing-shop-app",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Hệ thống quản lý bán quần áo - Đồ án môn Ứng dụng CNTT trong QTKD",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "tailwind:build": "tailwindcss -i ./src/public/css/main.css -o ./src/public/css/output.css",
+    "tailwind:watch": "tailwindcss -i ./src/public/css/main.css -o ./src/public/css/output.css --watch"
+
+
+  },
+  "keywords": [
+    "clothing",
+    "shop",
+    "expressjs",
+    "mvc",
+    "sequelize"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "compression": "^1.7.4",
+    "connect-flash": "^0.1.1",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.19.0",
+    "helmet": "^7.1.0",
+    "joi": "^17.13.1",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "pg": "^8.12.0",
+    "pg-hstore": "^2.3.4",
+    "qs": "^6.12.1",
+    "sequelize": "^6.37.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.2.0",
+    "autoprefixer": "^10.4.24",
+    "nodemon": "^3.1.4",
+    "npm-run-all": "^4.1.5",
+    "postcss": "^8.5.6",
+    "sequelize-cli": "^6.6.5",
+    "tailwindcss": "^4.2.0"
+  }
+}

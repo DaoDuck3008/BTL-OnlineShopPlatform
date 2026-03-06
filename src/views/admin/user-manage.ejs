@@ -1,0 +1,45 @@
+<div class="admin-page">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">🛡️ Admin</div>
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard" class="sidebar-link" id="nav-dashboard">📊 Dashboard</a>
+      <a href="/admin/products" class="sidebar-link" id="nav-products">📦 Sản phẩm</a>
+      <a href="/admin/orders" class="sidebar-link" id="nav-orders">🧾 Đơn hàng</a>
+      <a href="/admin/users" class="sidebar-link active" id="nav-users">👥 Người dùng</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>👥 Quản lý người dùng</h1>
+    </div>
+
+    <table class="admin-table" id="users-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Họ tên</th><th>Email</th>
+          <th>SĐT</th><th>Role</th><th>Trạng thái</th><th>Ngày tạo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(user => { %>
+          <tr id="user-row-<%= user.id %>">
+            <td><%= user.id %></td>
+            <td><strong><%= user.fullName %></strong></td>
+            <td><%= user.email %></td>
+            <td><%= user.phone || '—' %></td>
+            <td>
+              <span class="role-badge role-<%= user.role %>"><%= user.role %></span>
+            </td>
+            <td>
+              <span class="status-badge <%= user.isActive ? 'status-active' : 'status-inactive' %>">
+                <%= user.isActive ? 'Hoạt động' : 'Đã khoá' %>
+              </span>
+            </td>
+            <td><%= new Date(user.createdAt).toLocaleDateString('vi-VN') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </main>
+</div>

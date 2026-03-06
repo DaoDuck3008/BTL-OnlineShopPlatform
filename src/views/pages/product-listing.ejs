@@ -1,0 +1,286 @@
+<form id="filter-form" method="GET" action="/shop" class="max-w-[1600px] mx-auto px-6 py-8 flex gap-10">
+    <!-- Phải giữ lại các query khác như search nếu có -->
+    <% if (query.search) { %>
+        <input type="hidden" name="search" value="<%= query.search %>">
+    <% } %>
+    <input type="hidden" name="sort" id="input-sort" value="<%= query.sort || 'newest' %>">
+
+    <!-- Filters Sidebar -->
+    <aside class="w-64 flex-shrink-0 hidden lg:block sticky top-28 h-[calc(100vh-7rem)] overflow-y-auto pr-2 custom-scrollbar">
+        <div class="space-y-8">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-700">
+                <h2 class="font-semibold text-lg text-slate-900 dark:text-white">Bộ lọc</h2>
+                <a href="/shop" class="text-xs font-medium text-slate-500 hover:text-[#135bec] transition-colors">Xóa tất cả</a>
+            </div>
+            
+            <!-- Category Filter -->
+            <div>
+                <h3 class="font-medium text-slate-900 dark:text-white mb-4 text-sm uppercase tracking-wider">DANH MỤC</h3>
+                <div class="space-y-3">
+                    <% if (locals.categories && categories.length > 0) { %>
+                        <% categories.forEach(cat => { %>
+                            <label class="flex items-center gap-3 cursor-pointer group">
+                                <input type="checkbox" name="category" value="<%= cat.category_id %>" 
+                                    <%= (Array.isArray(query.category) ? query.category.includes(cat.category_id) : query.category === cat.category_id) ? 'checked' : '' %>
+                                    class="category-checkbox w-4 h-4 rounded border-slate-300 text-[#135bec] focus:ring-[#135bec]/20 dark:bg-slate-800 dark:border-slate-600 group-hover:border-[#135bec] transition-colors">
+                                <span class="text-sm text-slate-600 dark:text-slate-300 group-hover:text-[#135bec] transition-colors"><%= cat.category_name %></span>
+                            </label>
+                        <% }) %>
+                    <% } else { %>
+                        <p class="text-xs text-slate-400">Không có danh mục nào</p>
+                    <% } %>
+                </div>
+            </div>
+
+            <!-- Price Range Filter -->
+            <div>
+                <h3 class="font-medium text-slate-900 dark:text-white mb-4 text-sm uppercase tracking-wider">KHOẢNG GIÁ</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2">
+                        <input type="number" name="minPrice" placeholder="Từ" value="<%= query.minPrice || '' %>" class="w-1/2 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#135bec]/20">
+                        <span class="text-slate-400">-</span>
+                        <input type="number" name="maxPrice" placeholder="Đến" value="<%= query.maxPrice || '' %>" class="w-1/2 px-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#135bec]/20">
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-slate-100 dark:bg-slate-800 hover:bg-[#135bec] hover:text-white rounded-lg text-xs font-semibold transition-all">ÁP DỤNG</button>
+                </div>
+            </div>
+
+            <!-- Color Filter -->
+            <div>
+                <h3 class="font-medium text-slate-900 dark:text-white mb-4 text-sm uppercase tracking-wider">MÀU SẮC</h3>
+                <div class="flex flex-wrap gap-2">
+                    <% const colorList = [
+                        { name: 'Đen', code: 'bg-black' },
+                        { name: 'Trắng', code: 'bg-white border-slate-200' },
+                        { name: 'Xanh', code: 'bg-blue-600' },
+                        { name: 'Đỏ', code: 'bg-red-600' },
+                        { name: 'Xám', code: 'bg-gray-500' },
+                        { name: 'Vàng', code: 'bg-yellow-400' }
+                    ]; %>
+                    <% colorList.forEach(color => { %>
+                        <label class="relative cursor-pointer group">
+                            <input type="checkbox" name="colors" value="<%= color.name %>" 
+                                <%= (query.colors && query.colors.includes(color.name)) ? 'checked' : '' %>
+                                class="sr-only peer color-filter-input">
+                            <div class="w-8 h-8 rounded-full <%= color.code %> border peer-checked:ring-2 peer-checked:ring-[#135bec] peer-checked:ring-offset-2 dark:peer-checked:ring-offset-slate-900 hover:scale-110 transition-all flex items-center justify-center">
+                                <span class="material-icons text-white text-xs opacity-0 peer-checked:opacity-100">check</span>
+                            </div>
+                        </label>
+                    <% }) %>
+                </div>
+            </div>
+
+            <!-- Availability -->
+            <div class="pt-4 border-t border-slate-200 dark:border-slate-700">
+                <label class="flex items-center justify-between cursor-pointer group">
+                    <span class="text-sm font-medium text-slate-900 dark:text-white">Chỉ còn hàng</span>
+                    <div class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="available" value="on" <%= query.available === 'on' ? 'checked' : '' %> class="sr-only peer availability-checkbox">
+                        <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#135bec]"></div>
+                    </div>
+                </label>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1">
+        <!-- Toolbar -->
+        <div class="flex items-center justify-between mb-8">
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+                <% if (typeof products !== 'undefined' && products.length > 0) { %>
+                    Đang hiển thị <span class="font-semibold text-slate-900 dark:text-white"><%= products.length %></span> sản phẩm
+                <% } else { %>
+                    Không có sản phẩm nào
+                <% } %>
+            </p>
+            <div class="relative dropdown-sort">
+                <button type="button" id="sort-btn" class="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-[#135bec] transition-colors">
+                    Sắp xếp: <span id="current-sort" class="text-slate-900 dark:text-white font-semibold">
+                        <%= (query.sort === 'price-asc') ? 'Giá: Thấp đến Cao' : 
+                            (query.sort === 'price-desc') ? 'Giá: Cao đến Thấp' : 
+                            (query.sort === 'popular') ? 'Phổ biến nhất' : 'Mới nhất' %>
+                    </span>
+                    <span class="material-icons text-[20px]">expand_more</span>
+                </button>
+                <!-- Sort Menu -->
+                <div id="sort-menu" class="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-xl opacity-0 invisible translate-y-2 transition-all duration-200 z-[60]">
+                    <div class="py-2">
+                        <button type="button" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" data-sort="newest">Mới nhất</button>
+                        <button type="button" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" data-sort="price-asc">Giá: Thấp đến Cao</button>
+                        <button type="button" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" data-sort="price-desc">Giá: Cao đến Thấp</button>
+                        <button type="button" class="w-full text-left px-4 py-2 text-sm text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" data-sort="popular">Phổ biến nhất</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
+            <% if (typeof products !== 'undefined' && products.length > 0) { %>
+                <% products.forEach(product => { %>
+                    <a href="/product/<%= product.id %>" class="group flex flex-col cursor-pointer product-card">
+
+                        <div class="relative aspect-[3/4] bg-slate-100 dark:bg-slate-800 rounded-lg overflow-hidden mb-4 shadow-sm group-hover:shadow-md transition-all">
+                            <img src="<%= product.thumbnail || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&q=80&w=300&h=400' %>" 
+                                alt="<%= product.name %>" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                            
+                            <% if (product.isNew) { %>
+                                <span class="absolute top-3 left-3 bg-[#135bec] text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md shadow-lg shadow-[#135bec]/30">MỚI</span>
+                            <% } %>
+                            
+                            <% if (product.salePrice) { %>
+                                <span class="absolute top-3 right-3 bg-red-500 text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded-md shadow-lg shadow-red-500/30">GIẢM GIÁ</span>
+                            <% } %>
+                            
+                            <% if (product.status === 'out_of_stock') { %>
+                                <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] flex items-center justify-center">
+                                    <span class="bg-white/90 text-slate-900 px-4 py-1.5 text-xs font-bold uppercase rounded-full">HẾT HÀNG</span>
+                                </div>
+                            <% } %>
+
+                            <button type="button" class="add-to-cart-btn absolute bottom-4 right-4 w-11 h-11 bg-white dark:bg-slate-900 rounded-full flex items-center justify-center shadow-xl translate-y-16 group-hover:translate-y-0 transition-all duration-500 hover:bg-[#135bec] hover:text-white text-slate-700 dark:text-slate-200">
+                                <span class="material-icons text-[22px]">shopping_cart</span>
+                            </button>
+                        </div>
+                        <div class="space-y-1.5">
+                            <h3 class="text-sm font-medium text-slate-800 dark:text-slate-200 group-hover:text-[#135bec] transition-colors line-clamp-2"><%= product.name %></h3>
+                            <div class="flex items-center gap-2">
+                                <% if (product.salePrice) { %>
+                                    <p class="text-base font-bold text-[#135bec]"><%= Number(product.salePrice).toLocaleString('vi-VN') %>₫</p>
+                                    <p class="text-xs text-slate-400 line-through"><%= Number(product.price).toLocaleString('vi-VN') %>₫</p>
+                                <% } else { %>
+                                    <p class="text-sm font-semibold text-slate-600 dark:text-slate-400"><%= Number(product.price).toLocaleString('vi-VN') %>₫</p>
+                                <% } %>
+                            </div>
+                        </div>
+                    </a>
+                <% }) %>
+            <% } %>
+        </div>
+
+        <!-- No Results -->
+        <div id="no-results" class="<%= (typeof products !== 'undefined' && products.length > 0) ? 'hidden' : 'flex' %> flex-col items-center justify-center py-24 text-center">
+            <div class="w-24 h-24 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center mb-6 mx-auto">
+                <span class="material-icons text-5xl text-slate-300">search_off</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 dark:text-white">Không tìm thấy sản phẩm</h3>
+            <p class="text-slate-500 dark:text-slate-400 max-w-xs mt-3 mx-auto leading-relaxed">Chúng tôi không tìm thấy kết quả phù hợp với tìm kiếm của bạn. Hãy thử thay đổi từ khóa hoặc bộ lọc.</p>
+            <a href="/shop" class="mt-8 px-8 py-3 bg-[#135bec] text-white rounded-xl hover:bg-blue-700 shadow-lg shadow-[#135bec]/30 transition-all font-semibold">Xóa tất cả bộ lọc</a>
+        </div>
+
+        <!-- Pagination -->
+        <% if (typeof totalPages !== 'undefined' && totalPages > 1) { %>
+            <div class="mt-20 flex justify-center">
+                <nav class="flex items-center gap-3">
+                    <% 
+                        function getPageUrl(p) {
+                            const params = new URLSearchParams();
+                            Object.keys(query).forEach(key => {
+                                if (Array.isArray(query[key])) {
+                                    query[key].forEach(val => params.append(key, val));
+                                } else if (query[key] !== undefined && query[key] !== '') {
+                                    params.set(key, query[key]);
+                                }
+                            });
+                            params.set('page', p);
+                            return '?' + params.toString();
+                        }
+                    %>
+                    <a href="<%= currentPage > 1 ? getPageUrl(currentPage - 1) : '#' %>" 
+                        class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-400 hover:text-[#135bec] hover:border-[#135bec] transition-all <%= currentPage === 1 ? 'pointer-events-none opacity-40' : '' %>">
+                        <span class="material-icons text-sm">arrow_back_ios</span>
+                    </a>
+                    
+                    <% for(let i = 1; i <= totalPages; i++) { %>
+                        <a href="<%= getPageUrl(i) %>" 
+                            class="w-11 h-11 rounded-xl <%= currentPage === i ? 'bg-[#135bec] text-white shadow-xl shadow-[#135bec]/40' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent hover:border-slate-200' %> font-bold flex items-center justify-center transition-all">
+                            <%= i %>
+                        </a>
+                    <% } %>
+                    
+                    <a href="<%= currentPage < totalPages ? getPageUrl(currentPage + 1) : '#' %>" 
+                        class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-[#135bec] hover:border-[#135bec] transition-all <%= currentPage === totalPages ? 'pointer-events-none opacity-40' : '' %>">
+                        <span class="material-icons text-sm">arrow_forward_ios</span>
+                    </a>
+                </nav>
+            </div>
+        <% } %>
+    </div>
+</form>
+
+<style>
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #e2e8f0;
+        border-radius: 20px;
+    }
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: #334155;
+    }
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        line-clamp: 2;
+        overflow: hidden;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const filterForm = document.getElementById('filter-form');
+        const sortBtn = document.getElementById('sort-btn');
+        const sortMenu = document.getElementById('sort-menu');
+        const inputSort = document.getElementById('input-sort');
+        const filterInputs = document.querySelectorAll('.category-checkbox, .color-filter-input, .availability-checkbox');
+
+        // Toggle Sort Menu
+        sortBtn?.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sortMenu.classList.toggle('opacity-0');
+            sortMenu.classList.toggle('invisible');
+            sortMenu.classList.toggle('translate-y-2');
+        });
+
+        document.addEventListener('click', () => {
+            sortMenu?.classList.add('opacity-0');
+            sortMenu?.classList.add('invisible');
+            sortMenu?.classList.add('translate-y-2');
+        });
+
+        // Sort Action
+        sortMenu?.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                inputSort.value = btn.dataset.sort;
+                filterForm.submit();
+            });
+        });
+
+        // Tự động submit khi thay đổi checkbox
+        filterInputs.forEach(input => {
+            input.addEventListener('change', () => {
+                filterForm.submit();
+            });
+        });
+
+        // Add to cart toast simulation (giữ lại từ bản trước)
+        document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const name = btn.closest('.product-card').querySelector('h3').textContent;
+                if (window.showToast) {
+                    window.showToast(`Đã thêm ${name} vào giỏ hàng!`);
+                } else {
+                    alert(`Đã thêm ${name} vào giỏ hàng!`);
+                }
+            });
+        });
+    });
+</script>

@@ -1,0 +1,16 @@
+<!-- Partial header.ejs: dùng trong các trang admin có breadcrumb riêng -->
+<div class="page-header">
+  <h1 class="page-title"><%= typeof title !== 'undefined' ? title : '' %></h1>
+  <% if (typeof breadcrumb !== 'undefined' && breadcrumb) { %>
+    <nav class="breadcrumb">
+      <% breadcrumb.forEach(function(item, i) { %>
+        <% if (i < breadcrumb.length - 1) { %>
+          <a href="<%= item.url %>"><%= item.label %></a>
+          <span class="breadcrumb-sep">›</span>
+        <% } else { %>
+          <span class="breadcrumb-current"><%= item.label %></span>
+        <% } %>
+      <% }) %>
+    </nav>
+  <% } %>
+</div>

@@ -1,0 +1,230 @@
+<main
+  class="flex-grow flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[#f6f6f8] dark:bg-gray-900 relative overflow-hidden"
+>
+  <div
+    class="absolute top-[-10%] left-[-5%] w-96 h-96 bg-[#135bec]/5 rounded-full blur-3xl pointer-events-none"
+  ></div>
+  <div
+    class="absolute bottom-[-10%] right-[-5%] w-96 h-96 bg-[#135bec]/5 rounded-full blur-3xl pointer-events-none"
+  ></div>
+  <div
+    class="w-full max-w-lg bg-white dark:bg-gray-800 rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-gray-100 dark:border-gray-700 p-8 sm:p-10 z-10"
+  >
+    <div class="text-center mb-8">
+      <h2
+        class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white mb-2"
+      >
+        Đăng ký tài khoản
+      </h2>
+      <p class="text-gray-500 dark:text-gray-400 text-sm">
+        Tạo tài khoản để trải nghiệm mua sắm tuyệt vời nhất
+      </p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+    <div
+      class="mb-4 p-4 bg-red-50 border-l-4 border-red-500 text-red-700 text-sm"
+      role="alert"
+    >
+      <p><%= error %></p>
+    </div>
+    <% } %>
+
+    <form class="space-y-5" action="/auth/register" method="POST">
+      <div>
+        <label
+          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          for="fullName"
+          >Họ và tên</label
+        >
+        <div class="relative rounded-md shadow-sm">
+          <div
+            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+          >
+            <span class="material-icons-outlined text-gray-400 text-xl"
+              >person</span
+            >
+          </div>
+          <input
+            class="block w-full pl-10 pr-3 py-3 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#135bec]/20 focus:border-[#135bec] sm:text-sm bg-transparent transition-all"
+            id="fullName"
+            name="fullName"
+            placeholder="Nguyễn Văn A"
+            type="text"
+            required
+          />
+        </div>
+      </div>
+      <div>
+        <label
+          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          for="email"
+          >Email</label
+        >
+        <div class="relative rounded-md shadow-sm">
+          <div
+            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+          >
+            <span class="material-icons-outlined text-gray-400 text-xl"
+              >mail</span
+            >
+          </div>
+          <input
+            class="block w-full pl-10 pr-3 py-3 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#135bec]/20 focus:border-[#135bec] sm:text-sm bg-transparent transition-all"
+            id="email"
+            name="email"
+            placeholder="example@mail.com"
+            type="email"
+            required
+          />
+        </div>
+      </div>
+      <div>
+        <label
+          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          for="phone"
+          >Số điện thoại</label
+        >
+        <div class="relative rounded-md shadow-sm">
+          <div
+            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+          >
+            <span class="material-icons-outlined text-gray-400 text-xl"
+              >phone</span
+            >
+          </div>
+          <input
+            class="block w-full pl-10 pr-3 py-3 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#135bec]/20 focus:border-[#135bec] sm:text-sm bg-transparent transition-all"
+            id="phone"
+            name="phone"
+            placeholder="0912 345 678"
+            type="tel"
+          />
+        </div>
+      </div>
+      <div>
+        <label
+          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          for="password"
+          >Mật khẩu</label
+        >
+        <div class="relative rounded-md shadow-sm">
+          <div
+            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+          >
+            <span class="material-icons-outlined text-gray-400 text-xl"
+              >lock</span
+            >
+          </div>
+          <input
+            class="block w-full pl-10 pr-10 py-3 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#135bec]/20 focus:border-[#135bec] sm:text-sm bg-transparent transition-all"
+            id="password"
+            name="password"
+            placeholder="••••••••"
+            type="password"
+            required
+          />
+          <div
+            class="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+            onclick="togglePassword('password')"
+          >
+            <span class="material-icons-outlined text-xl" id="password-icon"
+              >visibility_off</span
+            >
+          </div>
+        </div>
+      </div>
+      <div>
+        <label
+          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+          for="confirmPassword"
+          >Xác nhận mật khẩu</label
+        >
+        <div class="relative rounded-md shadow-sm">
+          <div
+            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+          >
+            <span class="material-symbols-outlined text-gray-400 text-xl"
+              >lock_reset</span
+            >
+          </div>
+          <input
+            class="block w-full pl-10 pr-10 py-3 border border-gray-200 dark:border-gray-600 rounded-lg text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#135bec]/20 focus:border-[#135bec] sm:text-sm bg-transparent transition-all"
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="••••••••"
+            type="password"
+            required
+          />
+        </div>
+      </div>
+      <div class="pt-2">
+        <button
+          class="w-full flex justify-center py-3.5 px-4 border border-transparent rounded-lg shadow-sm text-sm font-semibold text-white bg-[#135bec] hover:bg-[#135bec] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#135bec] transition-all transform active:scale-[0.99]"
+          type="submit"
+        >
+          ĐĂNG KÝ
+        </button>
+      </div>
+    </form>
+    <div class="mt-8 text-center">
+      <p class="text-sm text-gray-500 dark:text-gray-400">
+        Đã có tài khoản?
+        <a
+          class="font-semibold text-[#135bec] hover:text-blue-500 transition-colors ml-1"
+          href="/auth/login"
+        >
+          Đăng nhập ngay
+        </a>
+      </p>
+    </div>
+    <div class="mt-8">
+      <div class="relative">
+        <div class="absolute inset-0 flex items-center">
+          <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
+        </div>
+        <div class="relative flex justify-center text-sm">
+          <span class="px-2 bg-white dark:bg-gray-800 text-gray-500 dark:text-gray-400"
+            >Hoặc đăng ký với</span
+          >
+        </div>
+      </div>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <button
+          class="w-full inline-flex justify-center py-2.5 px-4 border border-gray-200 dark:border-gray-600 rounded-lg shadow-sm bg-white dark:bg-gray-700 text-sm font-medium text-gray-500 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+        >
+          <span class="sr-only">Sign up with Google</span>
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
+            ></path>
+          </svg>
+        </button>
+        <button
+          class="w-full inline-flex justify-center py-2.5 px-4 border border-gray-200 dark:border-gray-600 rounded-lg shadow-sm bg-white dark:bg-gray-700 text-sm font-medium text-gray-500 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-600 transition-colors"
+        >
+          <span class="sr-only">Sign up with Facebook</span>
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
+            ></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+function togglePassword(id) {
+  const input = document.getElementById(id);
+  const icon = document.getElementById(id + '-icon');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.textContent = 'visibility';
+  } else {
+    input.type = 'password';
+    icon.textContent = 'visibility_off';
+  }
+}
+</script>

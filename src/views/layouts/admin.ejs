@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      <%= typeof title !== 'undefined' ? title + ' – Admin Panel' : 'FASHION Admin' %>
+    </title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/output.css" />
+    <%- typeof style !== 'undefined' ? style : '' %>
+    <script>
+      // Khởi tạo theme
+      if (localStorage.getItem('color-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        if (!localStorage.getItem('color-theme')) {
+          localStorage.setItem('color-theme', 'light');
+        }
+      }
+    </script>
+    <style>
+      /* Smooth transitions for sidebar and main content */
+      .sidebar-transition {
+        transition: width 0.3s ease-in-out, margin-left 0.3s ease-in-out;
+      }
+    </style>
+  </head>
+  <body class="bg-[#f8fafc] dark:bg-gray-900 font-inter text-gray-800 dark:text-gray-100 min-h-screen transition-colors duration-300">
+    
+    <!-- Sidebar -->
+    <%- include('../partials/admin-sidebar') %>
+
+    <!-- Main Content Wrapper -->
+    <div id="main-content" class="ml-64 transition-all duration-300 min-h-screen flex flex-col">
+      <!-- Admin Top Navbar (Optional, can be added later if needed) -->
+      <header class="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between px-8 sticky top-0 z-40">
+        <div class="flex items-center gap-4">
+            <h2 class="font-semibold text-gray-700 dark:text-gray-200"><%= typeof title !== 'undefined' ? title : 'Dashboard' %></h2>
+        </div>
+        <div class="flex items-center gap-6">
+            <!-- Theme Toggle -->
+            <button id="theme-toggle-admin" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors">
+                <span class="material-icons-outlined">dark_mode</span>
+            </button>
+            
+            <!-- Logout Button -->
+            <a href="/auth/logout" class="text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400 transition-colors" title="Đăng xuất">
+                <span class="material-icons-outlined">logout</span>
+            </a>
+            
+            <!-- User Profile -->
+            <div class="flex items-center gap-3 border-l pl-6 border-gray-200 dark:border-gray-700">
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-bold text-gray-900 dark:text-white"><%= user.fullName %></p>
+                    <p class="text-[10px] text-gray-500">Administrator</p>
+                </div>
+                <div class="w-9 h-9 bg-[#135bec]/10 text-[#135bec] rounded-full flex items-center justify-center font-bold text-sm">
+                    <%= user.fullName.split(' ').pop().charAt(0) %>
+                </div>
+            </div>
+        </div>
+      </header>
+
+      <!-- Page Content -->
+      <main class="flex-grow">
+        <%- body %>
+      </main>
+
+      <!-- Admin Footer -->
+      <footer class="py-6 px-10 border-t border-gray-200 dark:border-gray-700 text-center text-sm text-gray-500">
+        &copy; <%= new Date().getFullYear() %> FASHION Store Admin. All rights reserved.
+      </footer>
+    </div>
+
+    <!-- Toast Notifications -->
+    <%- include('../partials/toasts') %>
+
+    <script>
+        // Theme toggle logic for Admin
+        const themeToggle = document.getElementById('theme-toggle-admin');
+        themeToggle.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('color-theme', 'light');
+                themeToggle.innerHTML = '<span class="material-icons-outlined">dark_mode</span>';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('color-theme', 'dark');
+                themeToggle.innerHTML = '<span class="material-icons-outlined">light_mode</span>';
+            }
+        });
+
+        // Set initial icon
+        if (document.documentElement.classList.contains('dark')) {
+            themeToggle.innerHTML = '<span class="material-icons-outlined">light_mode</span>';
+        }
+    </script>
+    <%- typeof script !== 'undefined' ? script : '' %>
+  </body>
+</html>

@@ -1,0 +1,90 @@
+<header class="bg-white dark:bg-gray-900 border-b border-gray-100 dark:border-gray-800 sticky top-0 z-50 shadow-sm transition-colors duration-300">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-20">
+      <!-- Logo -->
+      <a href="/" class="flex-shrink-0 flex items-center gap-2.5 group">
+        <div class="w-9 h-9 bg-[#135bec] rounded-lg flex items-center justify-center text-white font-bold text-lg shadow-md group-hover:shadow-[#135bec]/40 transition-shadow duration-200">
+          F
+        </div>
+        <span class="font-bold text-xl tracking-tight text-gray-900 dark:text-white uppercase transition-colors">Fashion</span>
+      </a>
+
+      <!-- Nav -->
+      <nav class="hidden md:flex items-center space-x-8">
+        <a href="/" class="text-gray-500 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-white font-medium transition-colors text-sm">Trang chủ</a>
+        <a href="/products" class="text-gray-500 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-white font-medium transition-colors text-sm">Sản phẩm</a>
+        <a href="/products?sale=1" class="text-gray-500 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-white font-medium transition-colors text-sm">Khuyến mãi</a>
+        <a href="#" class="text-gray-500 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-white font-medium transition-colors text-sm">Liên hệ</a>
+      </nav>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-3">
+        <a href="/cart" class="relative flex items-center justify-center w-10 h-10 rounded-lg text-gray-500 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-white hover:bg-blue-50 dark:hover:bg-gray-800 transition-all">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+        </a>
+
+        <!-- Theme Toggle -->
+        <button id="theme-toggle" class="flex items-center justify-center w-10 h-10 rounded-lg text-gray-500 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-white hover:bg-blue-50 dark:hover:bg-gray-800 transition-all focus:outline-none">
+          <span id="theme-toggle-dark-icon" class="hidden material-icons-outlined text-xl">dark_mode</span>
+          <span id="theme-toggle-light-icon" class="hidden material-icons-outlined text-xl">light_mode</span>
+        </button>
+
+        <% if (locals.user) { %>
+          <div class="relative" id="user-dropdown-wrapper">
+            <button 
+              id="user-menu-button"
+              class="flex items-center gap-2 pl-3 pr-3 py-2 rounded-lg text-sm font-medium text-gray-700 dark:text-gray-200 bg-gray-50 dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all focus:outline-none border border-transparent hover:border-gray-200 dark:hover:border-gray-600"
+            >
+              <span class="w-7 h-7 bg-[#135bec] text-white rounded-full flex items-center justify-center font-bold text-xs uppercase shadow-sm">
+                <%= locals.user.fullName ? locals.user.fullName.charAt(0) : (locals.user.email ? locals.user.email.charAt(0) : 'U') %>
+              </span>
+              <span class="hidden sm:inline max-w-[100px] truncate"><%= locals.user.fullName || locals.user.email %></span>
+              <span class="material-icons-outlined text-lg transition-transform duration-200" id="user-menu-arrow">expand_more</span>
+            </button>
+
+            <!-- Dropdown Menu -->
+            <div 
+              id="user-menu-dropdown" 
+              class="absolute right-0 mt-2 w-52 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 py-2 hidden z-[60] transform origin-top-right transition-all duration-200"
+            >
+              <div class="px-4 py-3 border-b border-gray-50 dark:border-gray-700/50 mb-1">
+                <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-0.5">Tài khoản</p>
+                <p class="text-sm font-semibold text-gray-900 dark:text-white truncate"><%= locals.user.fullName || locals.user.email %></p>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate opacity-70"><%= locals.user.email %></p>
+              </div>
+              
+              <% if (locals.user.role === 'ADMIN') { %>
+                <a href="/admin/dashboard" class="flex items-center gap-3 px-4 py-2.5 text-sm text-[#135bec] font-semibold hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors">
+                  <span class="material-icons-outlined text-xl">dashboard</span>
+                  Quản trị hệ thống
+                </a>
+              <% } %>
+              
+              <a href="/profile" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <span class="material-icons-outlined text-xl">person</span>
+                Hồ sơ của tôi
+              </a>
+              
+              <a href="/orders" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+                <span class="material-icons-outlined text-xl">shopping_bag</span>
+                Đơn hàng đã mua
+              </a>
+              
+              <div class="border-t border-gray-50 dark:border-gray-700/50 mt-1 pt-1">
+                <a href="/auth/logout" class="flex items-center gap-3 px-4 py-2.5 text-sm text-red-500 font-medium hover:bg-red-50 dark:hover:bg-red-900/10 transition-colors">
+                  <span class="material-icons-outlined text-xl">logout</span>
+                  Đăng xuất
+                </a>
+              </div>
+            </div>
+          </div>
+        <% } else { %>
+          <a href="/auth/login" class="hidden sm:inline-flex items-center px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-200 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">Đăng nhập</a>
+          <a href="/auth/register" class="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[#135bec] rounded-lg hover:bg-blue-700 transition-colors">Đăng ký</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+/* Main CSS content */
+
+/* ============================================================
+   Custom theme – Tailwind CSS v4 dùng @theme thay vì JS config
+   ============================================================ */
+@theme {
+  /* Breakpoints */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  /* Colors */
+  --color-primary: #135bec;
+  --color-primary-light: #e8e7ff;
+  --color-primary-dark: #0d46b5;
+  --color-secondary: #ff6584;
+  --color-accent: #43d9a2;
+  --color-dark: #0f0f1a;
+  --color-dark-lighter: #1a1a2e;
+
+  /* Font families */
+  --font-inter: "Inter", sans-serif;
+}
+
+/* Specify sources for Tailwind v4 scanner */
+@source "../../views/**/*.ejs";
+@source "../../views/pages/**/*.ejs";
+@source "../../views/partials/**/*.ejs";
+@source "../js/**/*.js";
+
+/* ============================================================
+   Base layer
+   ============================================================ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply font-inter bg-slate-50 text-slate-900;
+  }
+}
+
+/* ============================================================
+   Component layer – tái sử dụng class
+   ============================================================ */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center px-6 py-2.5
+           bg-primary text-white font-semibold rounded-xl
+           hover:bg-primary-dark transition-all duration-200
+           active:scale-95;
+  }
+  .test-grid {
+    @apply grid grid-cols-1 md:grid-cols-3;
+  }
+}

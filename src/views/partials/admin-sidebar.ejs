@@ -1,0 +1,155 @@
+<aside 
+  id="admin-sidebar" 
+  class="fixed left-0 top-0 h-screen bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 transition-all duration-300 z-50 overflow-y-auto overflow-x-hidden w-64 group"
+>
+  <!-- Sidebar Header/Logo -->
+  <div class="flex items-center h-16 px-6 border-b border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 bg-[#135bec] rounded-lg flex items-center justify-center flex-shrink-0">
+        <span class="material-icons-outlined text-white text-xl">storefront</span>
+      </div>
+      <span class="font-bold text-lg text-gray-900 dark:text-white whitespace-nowrap sidebar-text">FASHION ADMIN</span>
+    </div>
+  </div>
+
+  <!-- Sidebar Content -->
+  <nav class="p-4 space-y-2">
+    <!-- Dashboard -->
+    <a href="/admin/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 hover:text-[#135bec] dark:hover:text-blue-400 transition-all group/item">
+      <span class="material-icons-outlined flex-shrink-0">dashboard</span>
+      <span class="font-medium sidebar-text">Bảng điều khiển</span>
+    </a>
+
+    <!-- Máy POS -->
+    <a href="/admin/pos" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 hover:text-[#135bec] dark:hover:text-blue-400 transition-all group/item">
+      <span class="material-icons-outlined flex-shrink-0">point_of_sale</span>
+      <span class="font-medium sidebar-text">Máy POS</span>
+    </a>
+
+    <!-- Quản lý sản phẩm (Dropdown) -->
+    <div class="space-y-1">
+      <button 
+        type="button"
+        id="product-dropdown-toggle"
+        class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 hover:text-[#135bec] dark:hover:text-blue-400 transition-all group/item"
+      >
+        <div class="flex items-center gap-3">
+          <span class="material-icons-outlined flex-shrink-0">inventory_2</span>
+          <span class="font-medium sidebar-text">Quản lý sản phẩm</span>
+        </div>
+        <span id="product-arrow" class="material-icons-outlined text-lg transition-transform sidebar-text">expand_more</span>
+      </button>
+      <div id="product-dropdown" class="hidden pl-11 pr-3 space-y-1 sidebar-text">
+        <a href="/admin/products/categories" class="block py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-blue-400 transition-all">Quản lý danh mục</a>
+        <a href="/admin/products" class="block py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-blue-400 transition-all">Thông tin sản phẩm</a>
+        <a href="/admin/products/variants" class="block py-2 text-sm text-gray-600 dark:text-gray-400 hover:text-[#135bec] dark:hover:text-blue-400 transition-all">Các biến thể (Size, màu)</a>
+      </div>
+    </div>
+
+    <!-- Quản lý đơn hàng -->
+    <a href="/admin/orders" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 hover:text-[#135bec] dark:hover:text-blue-400 transition-all group/item">
+      <span class="material-icons-outlined flex-shrink-0">shopping_bag</span>
+      <span class="font-medium sidebar-text">Quản lý đơn hàng</span>
+    </a>
+
+    <!-- Quản lý nhân viên -->
+    <a href="/admin/employees" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700/50 hover:text-[#135bec] dark:hover:text-blue-400 transition-all group/item">
+      <span class="material-icons-outlined flex-shrink-0">people_outline</span>
+      <span class="font-medium sidebar-text">Quản lý nhân viên</span>
+    </a>
+<!-- 
+    <div class="pt-4 pb-2">
+        <div class="px-3 text-[10px] font-bold uppercase tracking-wider text-gray-400 dark:text-gray-500 sidebar-text">Khác</div>
+    </div> -->
+    
+  </nav>
+
+  <!-- Sidebar Footer / Toggle Button -->
+  <div class="absolute bottom-0 left-0 w-full p-4 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 space-y-2">
+    <!-- Back to Home Button -->
+    <a 
+      href="/" 
+      class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg text-[#135bec] dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-all font-medium text-sm"
+    >
+      <span class="material-icons-outlined">home</span>
+      <span class="sidebar-text">Trang chủ</span>
+    </a>
+
+    <button 
+      id="sidebar-toggle"
+      class="w-full flex items-center justify-center gap-2 px-3 py-2 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all"
+    >
+      <span id="toggle-icon" class="material-icons-outlined">menu_open</span>
+      <span class="font-medium text-sm sidebar-text">Thu gọn</span>
+    </button>
+  </div>
+</aside>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    (function() {
+      const sidebar = document.getElementById('admin-sidebar');
+      const toggleBtn = document.getElementById('sidebar-toggle');
+      const toggleIcon = document.getElementById('toggle-icon');
+      const mainContent = document.getElementById('main-content');
+      const productBtn = document.getElementById('product-dropdown-toggle');
+      const productDropdown = document.getElementById('product-dropdown');
+      const productArrow = document.getElementById('product-arrow');
+
+      function toggleSidebar() {
+        if (!sidebar || !toggleIcon || !mainContent) return;
+        
+        const sidebarTexts = document.querySelectorAll('.sidebar-text');
+        const dropdowns = document.querySelectorAll('[id$="-dropdown"]');
+
+        if (sidebar.classList.contains('w-64')) {
+          // Thu gọn
+          sidebar.classList.replace('w-64', 'w-20');
+          mainContent.classList.replace('ml-64', 'ml-20');
+          toggleIcon.textContent = 'menu';
+          
+          sidebarTexts.forEach(el => el.classList.add('hidden'));
+          dropdowns.forEach(el => el.classList.add('hidden'));
+          
+          // Reset rotation của arrow
+          if (productArrow) productArrow.classList.remove('rotate-180');
+          
+          localStorage.setItem('sidebar-collapsed', 'true');
+        } else {
+          // Mở rộng
+          sidebar.classList.replace('w-20', 'w-64');
+          mainContent.classList.replace('ml-20', 'ml-64');
+          toggleIcon.textContent = 'menu_open';
+          
+          sidebarTexts.forEach(el => el.classList.remove('hidden'));
+          localStorage.setItem('sidebar-collapsed', 'false');
+        }
+      }
+
+      function toggleDropdown(dropdown, arrow) {
+        if (!dropdown || !arrow) return;
+        if (sidebar && sidebar.classList.contains('w-20')) return;
+
+        dropdown.classList.toggle('hidden');
+        arrow.classList.toggle('rotate-180');
+      }
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', toggleSidebar);
+      }
+
+      if (productBtn) {
+        productBtn.addEventListener('click', () => {
+          toggleDropdown(productDropdown, productArrow);
+        });
+      }
+
+      // Khởi tạo trạng thái từ localStorage
+      if (localStorage.getItem('sidebar-collapsed') === 'true') {
+          if (sidebar && sidebar.classList.contains('w-64') && toggleIcon && mainContent) {
+              toggleSidebar();
+          }
+      }
+    })();
+  });
+</script>

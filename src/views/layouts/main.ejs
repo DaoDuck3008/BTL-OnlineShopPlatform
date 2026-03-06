@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      <%= typeof title !== 'undefined' ? title + ' – FASHION' : 'FASHION Store'
+      %>
+    </title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Outlined"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/output.css" />
+    <%- typeof style !== 'undefined' ? style : '' %>
+    <script>
+      if (localStorage.getItem('color-theme') === 'dark') {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        if (!localStorage.getItem('color-theme')) {
+          localStorage.setItem('color-theme', 'light');
+        }
+      }
+    </script>
+  </head>
+  <body
+    class="bg-[#f6f6f8] dark:bg-gray-900 font-inter text-gray-800 dark:text-gray-100 flex flex-col min-h-screen transition-colors duration-300"
+  >
+    <!-- Gọi partials dùng đường dẫn tương đối từ file này -->
+    <%- include('../partials/navbar') %>
+
+    <main class="flex-grow"><%- body %></main>
+
+    <%- include('../partials/footer') %>
+
+    <!-- Toast Notifications -->
+    <%- include('../partials/toasts') %>
+
+    <script src="/js/main.js"></script>
+    <%- typeof script !== 'undefined' ? script : '' %>
+  </body>
+</html>

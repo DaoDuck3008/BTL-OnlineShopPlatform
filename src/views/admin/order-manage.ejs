@@ -1,0 +1,326 @@
+<!-- Admin Order Management Header -->
+<div class="px-8 pt-8 pb-4">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h2 class="text-2xl font-bold dark:text-white">Quản lý đơn hàng</h2>
+            <p class="text-slate-500 text-sm">Quản lý và theo dõi tất cả các giao dịch bán hàng</p>
+        </div>
+        <div class="flex gap-3">
+            <button class="flex items-center gap-2 px-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 rounded-lg text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+                <span class="material-symbols-outlined text-lg">download</span> Xuất Excel
+            </button>
+            <a href="/admin/pos" class="flex items-center gap-2 px-4 py-2 bg-[#135bec] text-white rounded-lg text-sm font-medium hover:bg-[#135bec]/90 transition-all shadow-md shadow-[#135bec]/20">
+                <span class="material-symbols-outlined text-lg">add</span> Tạo đơn mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-slate-500 text-[10px] font-semibold uppercase tracking-wider mb-1">Tổng hôm nay</p>
+            <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold dark:text-white"><%= stats.TOTAL %></span>
+                <span class="text-slate-400 text-[10px] font-medium bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded">Tất cả</span>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-slate-500 text-[10px] font-semibold uppercase tracking-wider mb-1">Chờ duyệt</p>
+            <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold dark:text-white"><%= stats.PENDING %></span>
+                <span class="text-blue-600 text-[10px] font-medium bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.5 rounded">Pending</span>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-slate-500 text-[10px] font-semibold uppercase tracking-wider mb-1">Xác nhận</p>
+            <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold dark:text-white"><%= stats.CONFIRMED %></span>
+                <span class="text-orange-600 text-[10px] font-medium bg-orange-50 dark:bg-orange-900/30 px-1.5 py-0.5 rounded">Confirmed</span>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-slate-500 text-[10px] font-semibold uppercase tracking-wider mb-1">Đang giao</p>
+            <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold dark:text-white"><%= stats.SHIPPING %></span>
+                <span class="text-[#135bec] text-[10px] font-medium bg-[#135bec]/10 px-1.5 py-0.5 rounded">Shipping</span>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-slate-500 text-[10px] font-semibold uppercase tracking-wider mb-1">Thành công</p>
+            <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold dark:text-white"><%= stats.DELIVERED %></span>
+                <span class="text-green-600 text-[10px] font-medium bg-green-50 dark:bg-green-900/30 px-1.5 py-0.5 rounded">Delivered</span>
+            </div>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <p class="text-slate-500 text-[10px] font-semibold uppercase tracking-wider mb-1">Đã hủy</p>
+            <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold dark:text-white"><%= stats.CANCELLED %></span>
+                <span class="text-red-600 text-[10px] font-medium bg-red-50 dark:bg-red-900/30 px-1.5 py-0.5 rounded">Cancelled</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Section -->
+    <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 p-6 mb-8 shadow-sm">
+        <form action="/admin/orders" method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Tìm kiếm</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">search</span>
+                    <input name="orderCode" value="<%= filters.orderCode %>" class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800/50 border-none rounded-lg focus:ring-2 focus:ring-[#135bec] text-sm" placeholder="Mã đơn hàng..." type="text"/>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Khách hàng</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">person</span>
+                    <input name="customerName" value="<%= filters.customerName %>" class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800/50 border-none rounded-lg focus:ring-2 focus:ring-[#135bec] text-sm" placeholder="Tên khách hàng..." type="text"/>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <label class="text-sm font-semibold text-slate-700 dark:text-slate-300">Trạng thái đơn</label>
+                <select name="status" class="w-full py-2 bg-slate-50 dark:bg-slate-800/50 border-none rounded-lg focus:ring-2 focus:ring-[#135bec] text-sm">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="PENDING" <%= filters.status === 'PENDING' ? 'selected' : '' %>>Chờ xử lý</option>
+                    <option value="CONFIRMED" <%= filters.status === 'CONFIRMED' ? 'selected' : '' %>>Đã xác nhận</option>
+                    <option value="SHIPPING" <%= filters.status === 'SHIPPING' ? 'selected' : '' %>>Đang giao hàng</option>
+                    <option value="DELIVERED" <%= filters.status === 'DELIVERED' ? 'selected' : '' %>>Đã hoàn thành</option>
+                    <option value="CANCELLED" <%= filters.status === 'CANCELLED' ? 'selected' : '' %>>Đã hủy</option>
+                </select>
+            </div>
+            <div class="flex items-end gap-3">
+                <a href="/admin/orders" class="px-6 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors">Đặt lại</a>
+                <button type="submit" class="px-6 py-2 bg-[#135bec] text-white rounded-lg text-sm font-medium hover:bg-[#135bec]/90 shadow-lg shadow-[#135bec]/20 transition-all flex-grow">Tìm kiếm</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Table Section -->
+    <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-800/50 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                        <th class="px-6 py-4">Mã đơn</th>
+                        <th class="px-6 py-4">Nguồn</th>
+                        <th class="px-6 py-4">Khách hàng</th>
+                        <th class="px-6 py-4">Tổng tiền</th>
+                        <th class="px-6 py-4">Thanh toán</th>
+                        <th class="px-6 py-4">TT Đơn</th>
+                        <th class="px-6 py-4 text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    <% if (orders.length > 0) { %>
+                        <% orders.forEach(order => { %>
+                        <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                            <td class="px-6 py-4">
+                                <span class="font-bold text-slate-900 dark:text-slate-100"><%= order.order_code %></span>
+                                <p class="text-[10px] text-slate-400 mt-0.5"><%= new Date(order.order_date).toLocaleString('vi-VN') %></p>
+                            </td>
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold <%= order.order_type === 'ONLINE' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-700' %>">
+                                    <%= order.order_type %>
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-bold truncate max-w-[150px]"><%= order.customer_name %></div>
+                                <div class="text-[10px] text-slate-500"><%= order.customer_phone_number %></div>
+                            </td>
+                            <td class="px-6 py-4 font-bold text-slate-900 dark:text-slate-100">
+                                <%= Number(order.total_amount).toLocaleString('vi-VN') %>đ
+                            </td>
+                            <td class="px-6 py-4">
+                                <p class="text-[10px] font-medium text-slate-700 dark:text-slate-300"><%= order.payment ? order.payment.payment_method : 'COD' %></p>
+                                <span class="inline-flex items-center text-[10px] font-bold <%= order.payment && order.payment.payment_status === 'PAID' ? 'text-green-600' : 'text-orange-500' %>">
+                                    ● <%= order.payment ? order.payment.payment_status : 'PENDING' %>
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <% 
+                                    const statusClasses = {
+                                        'PENDING': 'bg-blue-100 text-blue-700 border-blue-200',
+                                        'CONFIRMED': 'bg-orange-100 text-orange-700 border-orange-200',
+                                        'SHIPPING': 'bg-[#135bec]/10 text-[#135bec] border-[#135bec]/20',
+                                        'DELIVERED': 'bg-green-100 text-green-700 border-green-200',
+                                        'CANCELLED': 'bg-red-100 text-red-700 border-red-200'
+                                    };
+                                    const classStr = statusClasses[order.status] || 'bg-slate-100 text-slate-700-border-slate-200';
+                                %>
+                                <span id="status-badge-<%= order.order_id %>" class="px-2 py-1 rounded-full text-[10px] font-bold border <%= classStr %>">
+                                    <%= order.status %>
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex justify-center gap-2 relative" x-data="{ open: false }">
+                                    <button class="p-1.5 text-slate-400 hover:text-[#135bec] transition-colors">
+                                        <span class="material-symbols-outlined text-xl">visibility</span>
+                                    </button>
+                                    <div class="relative inline-block text-left">
+                                        <button @click="open = !open" @click.away="open = false" class="p-1.5 text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">
+                                            <span class="material-symbols-outlined text-xl">more_vert</span>
+                                        </button>
+                                        <div x-show="open" 
+                                             x-transition:enter="transition ease-out duration-100"
+                                             x-transition:enter-start="transform opacity-0 scale-95"
+                                             x-transition:enter-end="transform opacity-100 scale-100"
+                                             class="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-slate-800 ring-1 ring-black ring-opacity-5 z-50 overflow-hidden" 
+                                             style="display: none;">
+                                            <div class="py-1">
+                                                <button onclick="openStatusModal('<%= order.order_id %>', '<%= order.order_code %>', '<%= order.status %>')" class="flex w-full items-center px-4 py-2 text-sm text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                                    <span class="material-symbols-outlined mr-3 text-lg">edit_note</span> Cập nhật trạng thái
+                                                </button>
+                                                <button onclick="confirmDelete('<%= order.order_id %>', '<%= order.order_code %>')" class="flex w-full items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
+                                                    <span class="material-symbols-outlined mr-3 text-lg">delete</span> Hủy đơn hàng
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="7" class="px-6 py-10 text-center text-slate-500">
+                                <div class="flex flex-col items-center">
+                                    <span class="material-symbols-outlined text-4xl mb-2 opacity-20">search_off</span>
+                                    <p>Không tìm thấy đơn hàng nào</p>
+                                </div>
+                            </td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <% if (pagination.totalPages > 1) { %>
+        <div class="px-6 py-4 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+            <p class="text-xs text-slate-500">Hiển thị trang <%= pagination.currentPage %> trên <%= pagination.totalPages %></p>
+            <div class="flex items-center gap-2">
+                <% if (pagination.currentPage > 1) { %>
+                    <a href="?page=<%= pagination.currentPage - 1 %>&<%= new URLSearchParams(filters).toString() %>" class="p-2 border border-slate-200 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800">
+                        <span class="material-symbols-outlined text-sm leading-none">chevron_left</span>
+                    </a>
+                <% } else { %>
+                    <button class="p-2 border border-slate-200 dark:border-slate-700 rounded opacity-50 cursor-not-allowed" disabled>
+                        <span class="material-symbols-outlined text-sm leading-none">chevron_left</span>
+                    </button>
+                <% } %>
+
+                <button class="w-8 h-8 rounded bg-[#135bec] text-white text-xs font-bold"><%= pagination.currentPage %></button>
+
+                <% if (pagination.currentPage < pagination.totalPages) { %>
+                    <a href="?page=<%= pagination.currentPage + 1 %>&<%= new URLSearchParams(filters).toString() %>" class="p-2 border border-slate-200 dark:border-slate-700 rounded hover:bg-slate-50 dark:hover:bg-slate-800">
+                        <span class="material-symbols-outlined text-sm leading-none">chevron_right</span>
+                    </a>
+                <% } else { %>
+                    <button class="p-2 border border-slate-200 dark:border-slate-700 rounded opacity-50 cursor-not-allowed" disabled>
+                        <span class="material-symbols-outlined text-sm leading-none">chevron_right</span>
+                    </button>
+                <% } %>
+            </div>
+        </div>
+        <% } %>
+    </section>
+</div>
+
+<!-- Status Update Modal -->
+<div id="statusModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm px-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-xl shadow-2xl overflow-hidden transform transition-all">
+        <div class="p-6">
+            <div class="flex items-start gap-4">
+                <div class="flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-full bg-[#135bec]/10 text-[#135bec]">
+                    <span class="material-symbols-outlined text-3xl">info</span>
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">Cập nhật trạng thái</h3>
+                    <p class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-4">
+                        Chọn trạng thái mới cho đơn hàng <span id="modalOrderCode" class="font-semibold text-[#135bec]">#ORD-XXXX</span>
+                    </p>
+                    
+                    <div class="space-y-3">
+                        <% ['PENDING', 'CONFIRMED', 'SHIPPING', 'DELIVERED', 'CANCELLED'].forEach(status => { %>
+                            <label class="flex items-center p-3 rounded-lg border border-slate-100 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer transition-colors group">
+                                <input type="radio" name="newStatus" value="<%= status %>" class="text-[#135bec] focus:ring-[#135bec] dark:bg-slate-800">
+                                <span class="ml-3 text-sm font-medium text-slate-700 dark:text-slate-300 group-hover:text-[#135bec] transition-colors"><%= status %></span>
+                            </label>
+                        <% }) %>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="bg-slate-50 dark:bg-slate-800/50 px-6 py-4 flex justify-end gap-3">
+            <button onclick="closeStatusModal()" class="px-5 py-2.5 text-sm font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white transition-colors">Hủy</button>
+            <button id="btnUpdateStatus" class="px-6 py-2.5 bg-[#135bec] hover:bg-[#135bec]/90 text-white text-sm font-bold rounded-lg transition-all shadow-md shadow-[#135bec]/20">Ghi nhận</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Scripts -->
+<script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+<script>
+    let currentOrderId = null;
+
+    function openStatusModal(orderId, orderCode, currentStatus) {
+        currentOrderId = orderId;
+        document.getElementById('modalOrderCode').innerText = '#' + orderCode;
+        
+        // Select current status
+        const radios = document.getElementsByName('newStatus');
+        radios.forEach(radio => {
+            if (radio.value === currentStatus) radio.checked = true;
+        });
+
+        document.getElementById('statusModal').classList.remove('hidden');
+    }
+
+    function closeStatusModal() {
+        document.getElementById('statusModal').classList.add('hidden');
+        currentOrderId = null;
+    }
+
+    document.getElementById('btnUpdateStatus').addEventListener('click', async () => {
+        const selectedStatus = document.querySelector('input[name="newStatus"]:checked').value;
+        if (!currentOrderId) return;
+
+        try {
+            const response = await fetch(`/admin/orders/${currentOrderId}/status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: selectedStatus })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                // Reload page or update UI
+                window.location.reload();
+            } else {
+                alert('Lỗi: ' + result.message);
+            }
+        } catch (error) {
+            console.error('Update status error:', error);
+            alert('Có lỗi xảy ra khi cập nhật trạng thái');
+        }
+    });
+
+    async function confirmDelete(orderId, orderCode) {
+        if (confirm(`Bạn có chắc chắn muốn hủy đơn hàng #${orderCode}? Hành động này sẽ hoàn kho hàng.`)) {
+            try {
+                const response = await fetch(`/admin/orders/${orderId}`, {
+                    method: 'DELETE'
+                });
+                const result = await response.json();
+                if (result.success) {
+                    window.location.reload();
+                } else {
+                    alert('Lỗi: ' + result.message);
+                }
+            } catch (error) {
+                alert('Có lỗi xảy ra khi hủy đơn');
+            }
+        }
+    }
+</script>

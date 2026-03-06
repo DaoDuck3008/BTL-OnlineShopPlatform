@@ -1,0 +1,165 @@
+<div
+  id="toast-container"
+  class="fixed top-5 right-0 md:right-5 z-[100] flex flex-col gap-3 pointer-events-none p-4"
+>
+  <% if (locals.messages) { %>
+    <% Object.keys(messages).forEach(type => { %>
+      <% messages[type].forEach(message => { %>
+        <div
+          class="toast-item pointer-events-auto min-w-[300px] max-w-[90vw] md:max-w-md transform translate-x-10 opacity-0 transition-all duration-300 ease-out"
+          data-type="<%= type %>"
+        >
+          <div class="flex items-center p-4 rounded-xl shadow-lg border border-white/20 backdrop-blur-md
+            <%= type === 'success' ? 'bg-emerald-500 text-white' : 
+                type === 'error' ? 'bg-red-500 text-white' : 
+                type === 'warning' ? 'bg-amber-500 text-white' : 
+                'bg-blue-500 text-white' %>"
+          >
+            <!-- Icon -->
+            <div class="flex-shrink-0 mr-3">
+              <span class="material-icons-outlined text-2xl">
+                <%= type === 'success' ? 'check_circle' : 
+                    type === 'error' ? 'error' : 
+                    type === 'warning' ? 'report_problem' : 
+                    'info' %>
+              </span>
+            </div>
+            
+            <!-- Content -->
+            <div class="flex-grow mr-2 text-sm font-medium">
+              <%= message %>
+            </div>
+            
+            <!-- Close Button -->
+            <button
+              class="flex-shrink-0 hover:bg-white/20 p-1 rounded-lg transition-colors"
+              onclick="this.closest('.toast-item').classList.add('hide')"
+            >
+              <span class="material-icons-outlined text-lg leading-none">close</span>
+            </button>
+          </div>
+          
+          <!-- Progress bar -->
+          <div class="h-1 w-full bg-black/10 rounded-b-xl overflow-hidden">
+            <div class="progress-bar h-full bg-white/40 w-full origin-left"></div>
+          </div>
+        </div>
+      <% }) %>
+    <% }) %>
+  <% } %>
+</div>
+
+<style>
+  .toast-item.show {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  .toast-item.hide {
+    transform: translateX(100px);
+    opacity: 0;
+    margin-top: -64px; /* Collapse space */
+  }
+  
+  .progress-bar {
+    animation: progress 5s linear forwards;
+  }
+  
+  @keyframes progress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
+
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes zoom-in-95 { from { transform: scale(0.95); } to { transform: scale(1); } }
+  
+  .animate-in { animation: var(--anim-name) var(--anim-duration) ease-out forwards; }
+  .fade-in { --anim-name: fade-in; --anim-duration: 200ms; }
+  .fade-out { --anim-name: fade-out; --anim-duration: 200ms; }
+  .zoom-in-95 { --anim-name: zoom-in-95; --anim-duration: 200ms; }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const container = document.getElementById('toast-container');
+    const toasts = container?.querySelectorAll('.toast-item') || [];
+    
+    toasts.forEach((toast, index) => {
+      setTimeout(() => {
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.add('hide');
+          setTimeout(() => toast.remove(), 300);
+        }, 5000);
+      }, index * 150);
+    });
+  });
+
+  // Global helper for client-side toasts
+  window.showToast = (message, type = 'info') => {
+    const container = document.getElementById('toast-container');
+    const icons = { success: 'check_circle', error: 'error', warning: 'report_problem', info: 'info' };
+    const colors = { success: 'bg-emerald-500', error: 'bg-red-500', warning: 'bg-amber-500', info: 'bg-blue-500' };
+    
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = 'toast-item pointer-events-auto min-w-[300px] max-w-[90vw] md:max-w-md transform translate-x-10 opacity-0 transition-all duration-300 ease-out';
+    toast.innerHTML = `
+      <div class="flex items-center p-4 rounded-xl shadow-lg border border-white/20 backdrop-blur-md ${colors[type] || colors.info} text-white">
+        <div class="flex-shrink-0 mr-3">
+          <span class="material-icons-outlined text-2xl">${icons[type] || icons.info}</span>
+        </div>
+        <div class="flex-grow mr-2 text-sm font-medium">${message}</div>
+        <button class="flex-shrink-0 hover:bg-white/20 p-1 rounded-lg transition-colors" onclick="this.closest('.toast-item').classList.add('hide')">
+          <span class="material-icons-outlined text-lg leading-none">close</span>
+        </button>
+      </div>
+      <div class="h-1 w-full bg-black/10 rounded-b-xl overflow-hidden">
+        <div class="progress-bar h-full bg-white/40 w-full origin-left"></div>
+      </div>
+    `;
+    
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.add('hide');
+        setTimeout(() => toast.remove(), 300);
+      }, 5000);
+    }, 10);
+  };
+
+  // Global helper for custom confirm
+  window.showConfirm = (message, title = 'Xác nhận') => {
+    return new Promise((resolve) => {
+      const modal = document.createElement('div');
+      modal.className = 'fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in';
+      modal.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl max-w-sm w-full p-6 transform animate-in zoom-in-95">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">${title}</h3>
+          <p class="text-slate-500 dark:text-slate-400 mb-6 font-medium">${message}</p>
+          <div class="flex gap-3 justify-end">
+            <button id="confirm-cancel" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              Hủy bỏ
+            </button>
+            <button id="confirm-ok" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-primary hover:bg-primary-dark text-white shadow-lg shadow-primary/20 transition-all">
+              Đồng ý
+            </button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+
+      modal.querySelector('#confirm-cancel').onclick = () => {
+        modal.classList.add('animate-out', 'fade-out');
+        setTimeout(() => { modal.remove(); resolve(false); }, 200);
+      };
+
+      modal.querySelector('#confirm-ok').onclick = () => {
+        modal.classList.add('animate-out', 'fade-out');
+        setTimeout(() => { modal.remove(); resolve(true); }, 200);
+      };
+    });
+  };
+</script>

@@ -1,0 +1,325 @@
+<main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 lg:py-12">
+    <div class="lg:grid lg:grid-cols-12 lg:gap-x-12 lg:items-start">
+        <!-- Left Column: Information & Payment -->
+        <section class="lg:col-span-7 space-y-8">
+            <!-- Shipping Information -->
+            <div class="bg-white dark:bg-slate-900 rounded-xl shadow-sm p-6 lg:p-8 border border-slate-100 dark:border-slate-800">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Thông tin giao hàng</h2>
+                    <% if (!user) { %>
+                        <a href="/auth/login" class="text-sm text-primary cursor-pointer hover:underline font-medium">Đăng nhập</a>
+                    <% } %>
+                </div>
+                
+                <form id="checkout-form" class="grid grid-cols-1 gap-y-6 sm:grid-cols-2 sm:gap-x-6">
+                    <!-- Full Name -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" for="full-name">Họ và tên</label>
+                        <input autocomplete="name" class="block w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2.5 px-3" 
+                               id="full-name" name="fullName" value="<%= user ? user.fullName || '' : '' %>" placeholder="Nguyễn Văn A" type="text" required/>
+                        <p class="error-message text-[11px] text-red-500 mt-1 hidden" id="error-fullName"></p>
+                    </div>
+                    <!-- Email -->
+                    <div class="sm:col-span-1">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" for="email">Email</label>
+                        <input autocomplete="email" class="block w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2.5 px-3" 
+                               id="email" name="email" value="<%= user ? user.email || '' : '' %>" placeholder="email@example.com" type="email" required/>
+                        <p class="error-message text-[11px] text-red-500 mt-1 hidden" id="error-email"></p>
+                    </div>
+                    <!-- Phone -->
+                    <div class="sm:col-span-1">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" for="phone">Số điện thoại</label>
+                        <input autocomplete="tel" class="block w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2.5 px-3" 
+                               id="phone" name="phone" placeholder="0912345678" type="tel" required/>
+                        <p class="error-message text-[11px] text-red-500 mt-1 hidden" id="error-phone"></p>
+                    </div>
+                    
+                    <!-- Address Section Title -->
+                    <div class="sm:col-span-2 mt-2 pt-4 border-t border-slate-100 dark:border-slate-800">
+                        <h3 class="text-base font-semibold text-slate-900 dark:text-white">Địa chỉ nhận hàng</h3>
+                    </div>
+                    
+                    <!-- City/Province -->
+                    <div class="sm:col-span-1">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" for="province">Tỉnh / Thành phố</label>
+                        <select class="block w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2.5 px-3" 
+                                id="province" name="province_code" required>
+                            <option value="">Chọn Tỉnh / Thành phố</option>
+                        </select>
+                        <p class="error-message text-[11px] text-red-500 mt-1 hidden" id="error-province_code"></p>
+                    </div>
+                    
+                    <!-- Ward -->
+                    <div class="sm:col-span-1">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" for="ward">Phường / Xã</label>
+                        <select class="block w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2.5 px-3" 
+                                id="ward" name="ward_code" required disabled>
+                            <option value="">Chọn Phường / Xã</option>
+                        </select>
+                        <p class="error-message text-[11px] text-red-500 mt-1 hidden" id="error-ward_code"></p>
+                    </div>
+                    
+                    <!-- Street Address -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" for="street-address">Số nhà, tên đường (Địa chỉ cụ thể)</label>
+                        <input autocomplete="street-address" class="block w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2.5 px-3" 
+                               id="street-address" name="address" placeholder="123 Lê Lợi" type="text" required/>
+                        <p class="error-message text-[11px] text-red-500 mt-1 hidden" id="error-address"></p>
+                    </div>
+                    
+                    <!-- Notes -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1" for="notes">Ghi chú (Tùy chọn)</label>
+                        <textarea class="block w-full rounded-lg border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm focus:border-primary focus:ring-primary sm:text-sm py-2.5 px-3" 
+                                  id="notes" name="notes" placeholder="Ví dụ: Giao hàng giờ hành chính" rows="2"></textarea>
+                        <p class="error-message text-[11px] text-red-500 mt-1 hidden" id="error-notes"></p>
+                    </div>
+
+                    <input type="hidden" name="items" value="<%= itemIds %>">
+                    
+                    <!-- Payment Method -->
+                    <div class="sm:col-span-2 mt-4">
+                        <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Phương thức thanh toán</h2>
+                        <div class="space-y-4">
+                            <!-- COD Option -->
+                            <div class="relative flex items-start p-4 border rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-colors border-slate-200 dark:border-slate-700 has-[:checked]:border-primary has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:checked]:bg-primary/5">
+                                <div class="flex items-center h-5">
+                                    <input checked class="focus:ring-primary h-4 w-4 text-primary border-gray-300" id="payment-cod" name="payment_method" value="COD" type="radio"/>
+                                </div>
+                                <label class="ml-3 flex flex-col cursor-pointer w-full" for="payment-cod">
+                                    <span class="block text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Thanh toán khi nhận hàng (COD)</span>
+                                    <span class="block text-[12px] text-slate-500 mt-1 font-medium">Bạn sẽ thanh toán bằng tiền mặt khi shipper giao hàng đến.</span>
+                                </label>
+                                <div class="ml-auto text-primary/40">
+                                    <span class="material-icons text-2xl">local_shipping</span>
+                                </div>
+                            </div>
+                            <!-- VNPay Option -->
+                            <div class="relative flex items-start p-4 border rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer transition-all border-slate-200 dark:border-slate-700 has-[:checked]:border-primary has-[:checked]:ring-1 has-[:checked]:ring-primary has-[:checked]:bg-primary/5">
+                                <div class="flex items-center h-5">
+                                    <input class="focus:ring-primary h-4 w-4 text-primary border-gray-300" id="payment-vnpay" name="payment_method" value="VNPAY" type="radio"/>
+                                </div>
+                                <label class="ml-3 flex flex-col cursor-pointer w-full" for="payment-vnpay">
+                                    <span class="block text-sm font-bold text-slate-900 dark:text-white uppercase tracking-tight">Thanh toán qua ví VNPay / Thẻ ATM</span>
+                                    <span class="block text-[12px] text-slate-500 dark:text-slate-400 mt-1 font-medium">Bạn sẽ được chuyển hướng sang cổng thanh toán VNPay.</span>
+                                </label>
+                                <div class="ml-auto text-primary/40">
+                                    <span class="material-icons text-2xl">qr_code_scanner</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="error-message text-[11px] text-red-500 mt-2 hidden" id="error-payment_method"></p>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Right Column: Order Summary -->
+        <section class="lg:col-span-5 mt-8 lg:mt-0 lg:sticky lg:top-24">
+            <div class="bg-white dark:bg-slate-900 rounded-xl shadow-lg border border-slate-100 dark:border-slate-800 overflow-hidden">
+                <div class="p-6 lg:p-8 bg-slate-50/50 dark:bg-slate-800/30 border-b border-slate-100 dark:border-slate-800">
+                    <h2 class="text-xl font-bold text-slate-900 dark:text-white">Đơn hàng của bạn</h2>
+                    <p class="text-[12px] font-bold text-slate-400 mt-1 uppercase tracking-widest"><%= checkoutData.items.length %> sản phẩm</p>
+                </div>
+                <!-- Product List -->
+                <ul class="divide-y divide-slate-100 dark:divide-slate-800 px-6 lg:px-8 max-h-96 overflow-y-auto" role="list">
+                    <% checkoutData.items.forEach(item => { %>
+                        <li class="flex py-6">
+                            <div class="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+                                <img src="<%= item.image %>" alt="<%= item.product_name %>" class="h-full w-full object-cover object-center">
+                            </div>
+                            <div class="ml-4 flex flex-1 flex-col">
+                                <div>
+                                    <div class="flex justify-between text-sm font-bold text-slate-900 dark:text-white">
+                                        <h3 class="leading-tight"><%= item.product_name %></h3>
+                                        <p class="ml-4 whitespace-nowrap"><%= new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(item.price) %></p>
+                                    </div>
+                                    <p class="mt-1 text-[11px] text-slate-500 font-medium">Màu: <%= item.color %> / Size: <%= item.size %></p>
+                                </div>
+                                <div class="flex flex-1 items-end justify-between text-[11px] font-bold text-slate-400 uppercase tracking-tight">
+                                    <p>Số lượng: <%= item.quantity %></p>
+                                </div>
+                            </div>
+                        </li>
+                    <% }) %>
+                </ul>
+                <!-- Summary Calculations -->
+                <div class="border-t border-slate-100 dark:border-slate-800 p-6 lg:p-8 bg-slate-50/30 dark:bg-slate-800/20">
+                    <div class="flow-root">
+                        <dl class="-my-4 divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                            <div class="flex items-center justify-between py-4">
+                                <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs uppercase tracking-wider">Tạm tính</dt>
+                                <dd class="font-bold text-slate-900 dark:text-white"><%= new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(checkoutData.total) %></dd>
+                            </div>
+                            <div class="flex items-center justify-between py-4">
+                                <dt class="text-slate-500 dark:text-slate-400 font-medium text-xs uppercase tracking-wider">Phí vận chuyển</dt>
+                                <dd class="font-bold text-slate-900 dark:text-white">30.000₫</dd>
+                            </div>
+                            <div class="flex items-center justify-between py-4 pt-6">
+                                <dt class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-widest">Tổng cộng</dt>
+                                <dd class="text-xl font-bold text-primary"><%= new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(checkoutData.total + 30000) %></dd>
+                            </div>
+                        </dl>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <button form="checkout-form" class="w-full bg-primary hover:bg-primary-dark border border-transparent rounded-xl shadow-lg shadow-primary/20 py-4 px-4 text-sm font-bold text-white transition-all duration-200 transform hover:-translate-y-1 active:scale-95 uppercase tracking-widest" type="submit">
+                            XÁC NHẬN ĐẶT HÀNG
+                        </button>
+                        <p class="mt-4 text-center text-[10px] text-slate-400 font-medium uppercase tracking-wide">
+                            Bằng việc nhấn đặt hàng, bạn đồng ý với <a class="text-primary hover:underline font-bold" href="#">Điều khoản dịch vụ</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 grid grid-cols-3 gap-4 text-center">
+                <div class="flex flex-col items-center gap-2 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                    <span class="material-icons text-primary text-xl">verified_user</span>
+                    <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tighter">Bảo mật 100%</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                    <span class="material-icons text-primary text-xl">replay</span>
+                    <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tighter">Đổi trả 7 ngày</span>
+                </div>
+                <div class="flex flex-col items-center gap-2 p-3 bg-white dark:bg-slate-900 rounded-xl border border-slate-100 dark:border-slate-800 shadow-sm">
+                    <span class="material-icons text-primary text-xl">support_agent</span>
+                    <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-tighter">Hỗ trợ 24/7</span>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        const provinceSelect = document.getElementById('province');
+        const wardSelect = document.getElementById('ward');
+        const checkoutForm = document.getElementById('checkout-form');
+
+        // 1. Fetch Provinces
+        try {
+            const response = await fetch('/api/locations/provinces');
+            const provinces = await response.json();
+            provinces.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.code;
+                opt.textContent = p.name;
+                provinceSelect.appendChild(opt);
+            });
+        } catch (error) {
+            console.error('Error fetching provinces:', error);
+            showToast('Lỗi khi tải danh sách tỉnh/thành', 'error');
+        }
+
+        // 2. When Province changes, fetch all Wards (skipping district level in UI)
+        provinceSelect.addEventListener('change', async (e) => {
+            const provinceCode = e.target.value;
+            wardSelect.innerHTML = '<option value="">Chọn Phường / Xã</option>';
+            
+            if (!provinceCode) {
+                wardSelect.disabled = true;
+                return;
+            }
+
+            try {
+                // Fetch wards directly using the new proxy endpoint
+                const response = await fetch(`/api/locations/wards/province/${provinceCode}`);
+                if (!response.ok) {
+                    throw new Error('Không thể tải dữ liệu phường xã từ máy chủ');
+                }
+                
+                const allWards = await response.json();
+                
+                // Safety check: ensure allWards is an array
+                if (!Array.isArray(allWards)) {
+                    console.error('Wards data is not an array:', allWards);
+                    throw new Error('Dữ liệu phường xã không đúng định dạng');
+                }
+                
+                // Sort wards by name
+                allWards.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+                allWards.forEach(w => {
+                    const opt = document.createElement('option');
+                    opt.value = w.code;
+                    opt.textContent = w.name;
+                    wardSelect.appendChild(opt);
+                });
+                
+                wardSelect.disabled = false;
+            } catch (error) {
+                console.error('Error fetching wards:', error);
+                showToast(error.message || 'Lỗi khi tải danh sách xã/phường', 'error');
+            }
+        });
+
+        // 3. Form Submission
+        checkoutForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const confirmed = await showConfirm('Xác nhận đặt hàng ngay?', 'Xác nhận');
+            if (!confirmed) return;
+
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(el => {
+                el.classList.add('hidden');
+                el.innerText = '';
+            });
+
+            const formData = new FormData(checkoutForm);
+            const data = Object.fromEntries(formData.entries());
+            
+            // Add province and ward names for full address
+            data.provinceName = provinceSelect.options[provinceSelect.selectedIndex].text;
+            data.wardName = wardSelect.options[wardSelect.selectedIndex].text;
+            data.address = `${data.address}, ${data.wardName}, ${data.provinceName}`;
+
+            try {
+                const response = await fetch('/checkout/place-order', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    showToast('Đang chuyển hướng thanh toán...', 'success');
+                    
+                    // Nếu có link thanh toán (VNPAY) thì chuyển hướng sang VNPay
+                    if (result.paymentUrl) {
+                        window.location.href = result.paymentUrl;
+                    } else {
+                        // Thanh toán COD thì vào trang xác nhận luôn
+                        setTimeout(() => window.location.href = `/checkout/confirmation/${result.orderId}`, 1500);
+                    }
+                } else {
+                    // Handle validation errors from middleware or service
+                    if (result.errors && Array.isArray(result.errors)) {
+                        result.errors.forEach(err => {
+                            showToast(err, 'error');
+                            // Map error message to field if possible
+                            // Joi messages often start with field name or we check if it is in the list
+                            // A better way is to pass field info from backend, but for now we search for potential field matches
+                            if (err.includes('Họ và tên')) document.getElementById('error-fullName')?.classList.remove('hidden'), document.getElementById('error-fullName').innerText = err;
+                            if (err.includes('Email')) document.getElementById('error-email')?.classList.remove('hidden'), document.getElementById('error-email').innerText = err;
+                            if (err.includes('Số điện thoại')) document.getElementById('error-phone')?.classList.remove('hidden'), document.getElementById('error-phone').innerText = err;
+                            if (err.includes('Tỉnh')) document.getElementById('error-province_code')?.classList.remove('hidden'), document.getElementById('error-province_code').innerText = err;
+                            if (err.includes('Phường')) document.getElementById('error-ward_code')?.classList.remove('hidden'), document.getElementById('error-ward_code').innerText = err;
+                            if (err.includes('Địa chỉ') || err.includes('Số nhà')) document.getElementById('error-address')?.classList.remove('hidden'), document.getElementById('error-address').innerText = err;
+                            if (err.includes('Phương thức')) document.getElementById('error-payment_method')?.classList.remove('hidden'), document.getElementById('error-payment_method').innerText = err;
+                        });
+                    } else {
+                        showToast(result.message || 'Lỗi khi đặt hàng', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error('Error placing order:', error);
+                showToast('Lỗi kết nối máy chủ', 'error');
+            }
+        });
+    });
+</script>

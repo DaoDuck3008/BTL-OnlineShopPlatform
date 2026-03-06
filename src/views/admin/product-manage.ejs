@@ -1,0 +1,91 @@
+<div class="admin-page">
+  <aside class="admin-sidebar">
+    <div class="sidebar-brand">🛡️ Admin</div>
+    <nav class="sidebar-nav">
+      <a href="/admin/dashboard" class="sidebar-link" id="nav-dashboard">📊 Dashboard</a>
+      <a href="/admin/products" class="sidebar-link active" id="nav-products">📦 Sản phẩm</a>
+      <a href="/admin/orders" class="sidebar-link" id="nav-orders">🧾 Đơn hàng</a>
+      <a href="/admin/users" class="sidebar-link" id="nav-users">👥 Người dùng</a>
+    </nav>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-header">
+      <h1>📦 Quản lý sản phẩm</h1>
+      <button class="btn btn-primary" onclick="document.getElementById('add-product-modal').style.display='flex'" id="add-product-btn">
+        + Thêm sản phẩm
+      </button>
+    </div>
+
+    <% if (req && req.query && req.query.success) { %>
+      <div class="alert alert-success"><%= req.query.success %></div>
+    <% } %>
+
+    <table class="admin-table" id="products-table">
+      <thead>
+        <tr>
+          <th>Ảnh</th><th>Tên sản phẩm</th><th>Danh mục</th>
+          <th>Giá</th><th>Kho</th><th>Trạng thái</th><th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach(product => { %>
+          <tr id="product-row-<%= product.id %>">
+            <td>
+              <% if (product.thumbnail) { %>
+                <img src="<%= product.thumbnail %>" alt="" class="table-thumb" />
+              <% } else { %> — <% } %>
+            </td>
+            <td><strong><%= product.name %></strong></td>
+            <td><%= product.category ? product.category.name : '—' %></td>
+            <td><%= Number(product.price).toLocaleString('vi-VN') %>đ</td>
+            <td><%= product.stock %></td>
+            <td>
+              <span class="status-badge <%= product.isActive ? 'status-active' : 'status-inactive' %>">
+                <%= product.isActive ? 'Hiển thị' : 'Ẩn' %>
+              </span>
+            </td>
+            <td class="table-actions">
+              <button class="btn btn-sm btn-outline" id="edit-<%= product.id %>">Sửa</button>
+              <form action="/admin/products/<%= product.id %>/delete" method="POST" style="display:inline"
+                    onsubmit="return confirm('Xác nhận xoá sản phẩm?')">
+                <button type="submit" class="btn btn-sm btn-danger" id="del-<%= product.id %>">Xoá</button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <!-- Add Product Modal -->
+    <div class="modal-overlay" id="add-product-modal" style="display:none">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Thêm sản phẩm mới</h3>
+          <button onclick="document.getElementById('add-product-modal').style.display='none'" class="modal-close" id="modal-close">✕</button>
+        </div>
+        <form action="/admin/products" method="POST" enctype="multipart/form-data" id="add-product-form">
+          <div class="form-group">
+            <label class="form-label">Tên sản phẩm *</label>
+            <input type="text" name="name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Giá *</label>
+            <input type="number" name="price" class="form-control" required min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Số lượng *</label>
+            <input type="number" name="stock" class="form-control" required min="0" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ảnh sản phẩm</label>
+            <input type="file" name="image" class="form-control" accept="image/*" />
+          </div>
+          <div class="modal-footer">
+            <button type="submit" class="btn btn-primary" id="modal-save-btn">Lưu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+</div>

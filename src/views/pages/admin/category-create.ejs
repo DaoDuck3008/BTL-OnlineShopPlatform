@@ -1,0 +1,57 @@
+<div class="p-6 sm:p-10">
+    <div class="max-w-3xl mx-auto">
+        <!-- Breadcrumb & Title -->
+        <div class="mb-8">
+            <nav class="flex mb-4" aria-label="Breadcrumb">
+                <ol class="inline-flex items-center space-x-1 md:space-x-3">
+                    <li class="inline-flex items-center">
+                        <a href="/admin/products/categories" class="text-sm font-medium text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-white transition-colors">
+                            Quản lý danh mục
+                        </a>
+                    </li>
+                    <li>
+                        <div class="flex items-center">
+                            <span class="material-icons-outlined text-gray-400 text-sm mx-1">chevron_right</span>
+                            <span class="text-sm font-medium text-gray-900 dark:text-gray-200">Thêm mới</span>
+                        </div>
+                    </li>
+                </ol>
+            </nav>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight">Thêm danh mục mới</h1>
+            <p class="text-gray-500 dark:text-gray-400 mt-1">Điền thông tin bên dưới để tạo một phân loại sản phẩm mới.</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm overflow-hidden">
+            <form action="/admin/products/categories" method="POST" class="p-8 space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="categoryCode" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Mã danh mục</label>
+                        <input type="text" id="categoryCode" name="code" required
+                               class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                               placeholder="VD: AO-THUN">
+                        <p class="mt-2 text-xs text-gray-400">Mã duy nhất dùng để nhận diện danh mục trong hệ thống.</p>
+                    </div>
+                    <div>
+                        <label for="categoryName" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Tên danh mục</label>
+                        <input type="text" id="categoryName" name="name" required
+                               class="w-full px-4 py-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                               placeholder="VD: Áo thun nam">
+                        <p class="mt-2 text-xs text-gray-400">Tên hiển thị công khai trên cửa hàng.</p>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-gray-100 dark:border-gray-700 flex items-center justify-end gap-4">
+                    <a href="/admin/products/categories" 
+                       class="px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        Hủy bỏ
+                    </a>
+                    <button type="submit" 
+                            class="px-8 py-3 bg-[#135bec] text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/25">
+                        Tạo danh mục
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

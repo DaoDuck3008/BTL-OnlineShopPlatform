@@ -1,0 +1,378 @@
+
+
+<div class="p-8 max-w-5xl mx-auto space-y-6">
+    <!-- Breadcrumbs (Dùng header của layout thay thế hoặc giữ lại tùy ý) -->
+    
+    <!-- Title Section -->
+    <div class="flex flex-col gap-1">
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Thêm mới sản phẩm</h2>
+        <p class="text-slate-500 text-sm">Tạo sản phẩm mới cho bộ sưu tập thời trang của bạn.</p>
+    </div>
+
+    <form id="product-form" action="/admin/products" method="POST" enctype="multipart/form-data">
+        <!-- Block 1: Basic Info -->
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+            <h3 class="text-base font-bold mb-6 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">info</span>
+                Thông tin cơ bản
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tên sản phẩm *</label>
+                    <input name="name" required class="w-full rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100" placeholder="Ví dụ: Áo phông Cotton Unisex Premium" type="text"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Giá cơ bản (VNĐ) *</label>
+                    <input name="basePrice" required class="w-full rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100" placeholder="0" type="number"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Danh mục</label>
+                    <select name="categoryId" class="w-full rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100">
+                        <option value="">Chọn danh mục</option>
+                        <% categories.forEach(category => { %>
+                            <option value="<%= category.category_id %>"><%= category.category_name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Mô tả sản phẩm</label>
+                    <textarea name="description" rows="5" class="w-full rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100" placeholder="Nhập chi tiết về chất liệu, kiểu dáng, hướng dẫn bảo quản..."></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- Block 2: General Images -->
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+            <h3 class="text-base font-bold mb-6 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">image</span>
+                Hình ảnh chung (Thumbnail & Album)
+            </h3>
+            <label for="album-input" class="w-full border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer mb-6 relative block">
+                <span class="material-symbols-outlined text-4xl text-slate-400 mb-2 pointer-events-none">cloud_upload</span>
+                <p class="text-sm font-semibold text-slate-700 dark:text-slate-300 pointer-events-none">Kéo và thả hoặc nhấn để chọn ảnh</p>
+                <p class="text-xs text-slate-500 mt-1 pointer-events-none">Hỗ trợ JPG, PNG (Tối đa 5 ảnh)</p>
+            </label>
+            <input type="file" id="album-input" name="album" multiple accept="image/*" class="sr-only">
+            <input type="hidden" name="thumbnailIndex" id="thumbnail-index" value="0">
+            <div id="album-preview" class="grid grid-cols-5 gap-4">
+                <!-- Previews will go here -->
+            </div>
+        </section>
+
+        <!-- Block 3: Product Variants -->
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-base font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">palette</span>
+                    Biến thể sản phẩm (Màu sắc & Kích cỡ)
+                </h3>
+                <button type="button" id="btn-add-color-variant" class="text-primary text-sm font-bold flex items-center gap-1 hover:underline">
+                    <span class="material-symbols-outlined text-sm pointer-events-none">add_circle</span>
+                    Thêm màu sắc
+                </button>
+            </div>
+
+            <div id="variants-container" class="space-y-6">
+                <!-- Color variants will be injected here -->
+            </div>
+        </section>
+
+        <!-- Block 4: Final Actions -->
+        <div class="flex items-center justify-end gap-4 pt-4 pb-12">
+            <a href="/admin/products" class="px-8 py-3 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold hover:bg-white dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300">Hủy bỏ</a>
+            <button type="submit" class="px-12 py-3 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary/90 transition-shadow shadow-md ring-2 ring-primary/20">Lưu sản phẩm</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Initialize Album Input Event Listener
+    document.addEventListener('DOMContentLoaded', () => {
+        const albumInput = document.getElementById('album-input');
+        const thumbnailInput = document.getElementById('thumbnail-index');
+        
+        if (albumInput) {
+            albumInput.addEventListener('change', function() {
+                const container = document.getElementById('album-preview');
+                container.innerHTML = '';
+                
+                if (this.files && this.files.length > 0) {
+                    // Reset thumbnail to first image when changing files
+                    thumbnailInput.value = 0;
+                    
+                    for (let i = 0; i < this.files.length; i++) {
+                        const file = this.files[i];
+                        const url = URL.createObjectURL(file);
+                        const isMain = i === 0;
+                        
+                        const div = document.createElement('div');
+                        div.className = `relative group aspect-square rounded-lg overflow-hidden border-2 ${isMain ? 'border-primary' : 'border-slate-200 dark:border-slate-700'} bg-slate-100 dark:bg-slate-800 cursor-pointer thumbnail-card`;
+                        div.dataset.index = i;
+                        
+                        div.innerHTML = `
+                            <img src="${url}" class="w-full h-full object-cover">
+                            <div class="absolute top-2 left-2 flex items-center gap-1">
+                                <span class="thumbnail-badge px-1.5 py-0.5 rounded text-[10px] font-bold text-white bg-primary ${isMain ? '' : 'hidden'}">Ảnh bìa</span>
+                            </div>
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all bg-opacity-0 group-hover:bg-opacity-40">
+                                <p class="text-[10px] font-bold text-white uppercase tracking-wider bg-black/60 px-2 py-1 rounded">Đặt làm ảnh bìa</p>
+                            </div>
+                        `;
+                        
+                        div.addEventListener('click', function() {
+                            // Update hidden input
+                            thumbnailInput.value = this.dataset.index;
+                            
+                            // Visual feedback
+                            document.querySelectorAll('.thumbnail-card').forEach(card => {
+                                card.classList.remove('border-primary');
+                                card.classList.add('border-slate-200', 'dark:border-slate-700');
+                                card.querySelector('.thumbnail-badge').classList.add('hidden');
+                            });
+                            
+                            this.classList.remove('border-slate-200', 'dark:border-slate-700');
+                            this.classList.add('border-primary');
+                            this.querySelector('.thumbnail-badge').classList.remove('hidden');
+                        });
+                        
+                        container.appendChild(div);
+                    }
+                }
+            });
+        }
+    });
+
+
+    // Dynamic Variants Management
+    let colorCount = 0;
+
+    function addColorVariant() {
+        const currentIdx = colorCount;
+        const variantId = `variant-${currentIdx}`;
+        const container = document.getElementById('variants-container');
+        
+        const variantHtml = `
+            <div id="${variantId}" class="border border-slate-200 dark:border-slate-800 rounded-xl p-6 bg-slate-50/30 dark:bg-slate-800/20">
+                <div class="flex flex-wrap gap-6 mb-6">
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tên màu</label>
+                        <input name="variants[${currentIdx}][color]" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2 text-sm text-slate-900 dark:text-slate-100" placeholder="Ví dụ: Đen, Trắng..." type="text"/>
+                    </div>
+                    <div class="w-20">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Màu hiển thị</label>
+                        <input name="variants[${currentIdx}][color_code]" type="color" class="w-full h-9 rounded cursor-pointer border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" value="#000000"/>
+                    </div>
+                    <div class="flex-1 min-w-[180px]">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Giá chung cho màu này</label>
+                        <input name="variants[${currentIdx}][price]" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2 text-sm text-slate-900 dark:text-slate-100" placeholder="Giá cơ bản" type="number"/>
+                    </div>
+
+                    <div class="flex-1 min-w-[240px]">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Ảnh theo màu</label>
+                        <div class="flex items-center gap-2">
+                            <label for="input-${variantId}" 
+                                 class="size-12 rounded border-2 border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center bg-white dark:bg-slate-800 cursor-pointer overflow-hidden relative m-0 group">
+                                <span class="material-symbols-outlined text-slate-400 text-base pointer-events-none">add</span>
+                                <div id="preview-${variantId}" class="absolute inset-0 hidden border border-primary overflow-hidden bg-white pointer-events-none z-10"></div>
+                            </label>
+                            <input type="file" id="input-${variantId}" name="variant_images_${currentIdx + 1}" accept="image/*" class="sr-only">
+
+                            <span class="text-xs text-slate-500 italic">Nhấn để tải lên</span>
+                        </div>
+                    </div>
+                    <button type="button" data-variant-id="${variantId}" class="btn-delete-variant p-2 text-slate-400 hover:text-red-500 transition-colors">
+                        <span class="material-symbols-outlined pointer-events-none">delete</span>
+                    </button>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Cấu hình Kích cỡ & Tồn kho</p>
+                        <button type="button" data-variant-id="${variantId}" data-color-idx="${currentIdx}" class="btn-add-size text-xs font-bold text-primary hover:bg-primary/5 px-3 py-1 rounded transition-colors">
+                            + Thêm kích cỡ
+                        </button>
+                    </div>
+                    <div class="overflow-hidden border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900">
+                        <table class="w-full text-left text-sm border-collapse">
+                            <thead class="bg-slate-50 dark:bg-slate-800/50">
+                                <tr>
+                                    <th class="px-4 py-2 font-semibold text-slate-600 dark:text-slate-400 w-1/4">Kích cỡ</th>
+                                    <th class="px-4 py-2 font-semibold text-slate-600 dark:text-slate-400 w-1/4">Số lượng (Kho)</th>
+                                    <th class="px-4 py-2 font-semibold text-slate-600 dark:text-slate-400 w-1/4">Giá riêng (Tùy chọn)</th>
+                                    <th class="px-4 py-2 text-right"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="sizes-container-${variantId}" class="divide-y divide-slate-100 dark:divide-slate-800">
+                                <!-- Sizes for this color will be added here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        `;
+        container.insertAdjacentHTML('beforeend', variantHtml);
+        
+        // Add one default size
+        addSizeToVariant(variantId, currentIdx);
+        
+        colorCount++; // Increment after use
+
+        // Attach event listener for variant image upload
+        const input = document.getElementById(`input-${variantId}`);
+        const previewDiv = document.getElementById(`preview-${variantId}`);
+        if (input && previewDiv) {
+            input.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const url = URL.createObjectURL(this.files[0]);
+                    previewDiv.innerHTML = `
+                        <img src="${url}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer delete-variant-btn pointer-events-auto">
+                            <span class="material-symbols-outlined text-white text-sm font-bold">delete</span>
+                        </div>
+                    `;
+                    previewDiv.classList.remove('hidden', 'pointer-events-none');
+                    
+                    // Delete button logic
+                    previewDiv.querySelector('.delete-variant-btn').addEventListener('click', function(e) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        input.value = ''; // clear file
+                        previewDiv.innerHTML = '';
+                        previewDiv.classList.add('hidden', 'pointer-events-none');
+                    });
+                } else {
+                    previewDiv.innerHTML = '';
+                    previewDiv.classList.add('hidden', 'pointer-events-none');
+                }
+            });
+        }
+    }
+
+    function addSizeToVariant(variantId, colorIdx) {
+        const sizesContainer = document.getElementById(`sizes-container-${variantId}`);
+        const sizeRow = document.createElement('tr');
+        const timestamp = Date.now();
+        sizeRow.innerHTML = `
+            <td class="px-4 py-3">
+                <select name="variants[${colorIdx}][sizes][${timestamp}][name]" class="w-full bg-transparent border-none dark:bg-slate-800 dark:text-slate-100 p-0 focus:ring-0 text-sm font-medium text-slate-900 dark:text-slate-100">
+                    <option value="S">Small (S)</option>
+                    <option value="M">Medium (M)</option>
+                    <option value="L">Large (L)</option>
+                    <option value="XL">Extra Large (XL)</option>
+                    <option value="XXL">XX Large (XXL)</option>
+                    <option value="one-size">Freesize</option>
+                </select>
+            </td>
+            <td class="px-4 py-3">
+                <input name="variants[${colorIdx}][sizes][${timestamp}][stock]" class="w-full bg-transparent border-none p-0 focus:ring-0 text-sm text-slate-900 dark:text-slate-100" type="number" placeholder="0" min="0" value="0"/>
+            </td>
+            <td class="px-4 py-3">
+                <input name="variants[${colorIdx}][sizes][${timestamp}][price]" class="w-full bg-transparent border-none p-0 focus:ring-0 text-sm italic font-bold text-primary" type="number" placeholder="Dùng giá màu/cơ bản" min="0"/>
+            </td>
+            <td class="px-4 py-3 text-right">
+                <button type="button" class="btn-delete-size text-slate-300 hover:text-red-500 transition-colors">
+                    <span class="material-symbols-outlined text-lg pointer-events-none">close</span>
+                </button>
+            </td>
+        `;
+        sizesContainer.appendChild(sizeRow);
+    }
+
+    // Event Delegation for Variant Management
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('#btn-add-color-variant')) {
+            addColorVariant();
+        }
+        
+        const btnAddSize = e.target.closest('.btn-add-size');
+        if (btnAddSize) {
+            addSizeToVariant(btnAddSize.dataset.variantId, btnAddSize.dataset.colorIdx);
+        }
+        
+        const btnDeleteVariant = e.target.closest('.btn-delete-variant');
+        if (btnDeleteVariant) {
+            const variantEl = document.getElementById(btnDeleteVariant.dataset.variantId);
+            if (variantEl) variantEl.remove();
+        }
+        
+        const btnDeleteSize = e.target.closest('.btn-delete-size');
+        if (btnDeleteSize) {
+            const row = btnDeleteSize.closest('tr');
+            if (row) row.remove();
+        }
+    });
+
+    // Form Validation and Submission
+    const productForm = document.getElementById('product-form');
+    if (productForm) {
+        productForm.addEventListener('submit', function(e) {
+            let errors = [];
+
+            // 1. Basic Info Validation
+            const name = this.name.value.trim();
+            const price = this.basePrice.value;
+            const category = this.categoryId.value;
+            const description = this.description.value.trim();
+
+            if (!name) errors.push("Tên sản phẩm không được để trống");
+            if (!price || price <= 0) errors.push("Giá sản phẩm phải lớn hơn 0");
+            if (!category) errors.push("Vui lòng chọn danh mục");
+            if (!description) errors.push("Mô tả sản phẩm không được để trống");
+
+            // 2. Album Images Validation
+            const albumInput = document.getElementById('album-input');
+            if (!albumInput.files || albumInput.files.length === 0) {
+                errors.push("Cần ít nhất 1 hình ảnh chung (Album)");
+            }
+
+            // 3. Variants Validation
+            const variantContainers = document.querySelectorAll('#variants-container > div');
+            if (variantContainers.length === 0) {
+                errors.push("Cần ít nhất 1 biến thể màu sắc");
+            } else {
+                variantContainers.forEach((variant, index) => {
+                    const colorInput = variant.querySelector('input[name*="[color]"]');
+                    const colorName = colorInput ? colorInput.value.trim() : '';
+                    const variantImgInput = variant.querySelector('input[type="file"]');
+                    const sizesRows = variant.querySelectorAll('tbody tr');
+
+                    if (!colorName) {
+                        errors.push(`Biến thể thứ ${index + 1}: Tên màu sắc không được để trống`);
+                    }
+                    if (!variantImgInput.files || variantImgInput.files.length === 0) {
+                        errors.push(`Biến thể "${colorName || (index + 1)}": Cần tải lên ít nhất 1 ảnh`);
+                    }
+                    if (sizesRows.length === 0) {
+                        errors.push(`Biến thể "${colorName || (index + 1)}": Cần ít nhất 1 kích cỡ`);
+                    } else {
+                        sizesRows.forEach(row => {
+                            const stockInput = row.querySelector('input[name*="[stock]"]');
+                            const priceInput = row.querySelector('input[name*="[price]"]');
+                            if (stockInput && (stockInput.value === '' || stockInput.value < 0)) {
+                                errors.push(`Biến thể "${colorName || (index + 1)}": Số lượng tồn kho không hợp lệ`);
+                            }
+                            if (priceInput && priceInput.value !== '' && priceInput.value < 0) {
+                                errors.push(`Biến thể "${colorName || (index + 1)}": Giá riêng không được nhỏ hơn 0`);
+                            }
+                        });
+                    }
+                });
+            }
+
+            if (errors.length > 0) {
+                e.preventDefault();
+                showToast("Vui lòng kiểm tra lại thông tin:\n" + errors.map(err => `• ${err}`).join('\n'), "error");
+                return false;
+            }
+        });
+    }
+
+    // Initialize with one color
+    document.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('variants-container').children.length === 0) {
+            addColorVariant();
+        }
+    });
+</script>
+
+

@@ -1,0 +1,224 @@
+<% 
+  const formatDate = (dateString, includeTime = false) => {
+    if (!dateString) return 'Chưa cập nhật';
+    const date = new Date(dateString);
+    if (includeTime) {
+      return date.toLocaleString('vi-VN');
+    }
+    return date.toLocaleDateString('vi-VN');
+  }
+
+  const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+  }
+%>
+
+<div class="px-8 py-6 max-w-6xl w-full mx-auto">
+    <!-- Breadcrumb -->
+    <header class="mb-4">
+        <div class="flex items-center gap-2 text-xs font-bold text-slate-500 tracking-wider">
+            <a class="hover:text-primary transition-colors uppercase" href="/admin/employees">NHÂN VIÊN</a>
+            <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+            <span class="text-slate-900 dark:text-slate-100 uppercase">Chi tiết hồ sơ</span>
+        </div>
+    </header>
+
+    <!-- Header Section -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <h2 class="text-3xl font-black tracking-tight text-slate-900 dark:text-slate-100">Hồ sơ nhân viên</h2>
+        <div class="flex gap-3">
+            <a href="/admin/employees/edit/<%= employee.employee_id %>" class="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-bold text-sm shadow-sm hover:bg-primary/90 transition-all">
+                <span class="material-symbols-outlined text-[18px]">edit</span>
+                <span>Chỉnh sửa</span>
+            </a>
+            <button id="delete-employee-btn" class="flex items-center gap-2 px-4 py-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-red-500 rounded-lg font-bold text-sm hover:bg-red-50 dark:hover:bg-red-900/20 transition-all">
+                <span class="material-symbols-outlined text-[18px]">delete</span>
+                <span>Xóa hồ sơ</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Profile Summary Card -->
+    <div class="bg-white dark:bg-slate-900 rounded-xl p-6 mb-6 shadow-sm border border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col md:flex-row gap-8 items-center md:items-start">
+            <div class="relative">
+                <div class="size-32 rounded-full bg-primary/10 flex items-center justify-center border-4 border-white dark:border-slate-800 shadow-md">
+                    <span class="text-primary text-5xl font-black"><%= employee.full_name.charAt(0).toUpperCase() %></span>
+                </div>
+                <% if (employee.status === 'active') { %>
+                    <div class="absolute bottom-1 right-1 size-8 rounded-full bg-green-500 border-4 border-white dark:border-slate-900" title="Đang làm việc"></div>
+                <% } else { %>
+                    <div class="absolute bottom-1 right-1 size-8 rounded-full bg-slate-400 border-4 border-white dark:border-slate-900" title="Đã nghỉ"></div>
+                <% } %>
+            </div>
+            <div class="flex flex-col text-center md:text-left flex-1">
+                <div class="flex flex-col md:flex-row md:items-center gap-3 mb-2">
+                    <h3 class="text-2xl font-bold text-slate-900 dark:text-slate-100"><%= employee.full_name %></h3>
+                    <% if (employee.status === 'active') { %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400">
+                            ĐANG LÀM VIỆC
+                        </span>
+                    <% } else { %>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-400">
+                            ĐÃ NGHỈ VIỆC
+                        </span>
+                    <% } %>
+                </div>
+                <p class="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-widest text-sm mb-4"><%= employee.position %></p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-2 gap-x-8 max-w-md">
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400 text-xs font-bold uppercase">Mã nhân viên:</span>
+                        <span class="text-sm font-medium">#<%= employee.employee_id.substring(0, 8).toUpperCase() %></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-slate-400 text-xs font-bold uppercase">Tài khoản:</span>
+                        <span class="text-sm font-medium"><%= employee.account ? employee.account.username : 'Chưa có' %></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Basic Information -->
+        <div class="lg:col-span-2 space-y-6">
+            <section class="bg-white dark:bg-slate-900 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2 mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <span class="material-symbols-outlined text-primary">person_outline</span>
+                    <h4 class="text-lg font-bold">THÔNG TIN CƠ BẢN</h4>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-400 uppercase">Email</label>
+                        <p class="text-sm font-medium"><%= employee.email %></p>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-400 uppercase">Số điện thoại</label>
+                        <p class="text-sm font-medium"><%= employee.phone_number %></p>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-400 uppercase">Ngày sinh</label>
+                        <p class="text-sm font-medium"><%= formatDate(employee.date_of_birth) %></p>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-400 uppercase">Giới tính</label>
+                        <p class="text-sm font-medium">Chưa cập nhật</p>
+                    </div>
+                    <div class="space-y-1 md:col-span-2">
+                        <label class="text-xs font-bold text-slate-400 uppercase">Địa chỉ liên hệ</label>
+                        <p class="text-sm font-medium"><%= employee.address %></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Job Details -->
+            <section class="bg-white dark:bg-slate-900 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2 mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <span class="material-symbols-outlined text-primary">work_outline</span>
+                    <h4 class="text-lg font-bold">CHI TIẾT CÔNG VIỆC</h4>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-400 uppercase">Ngày bắt đầu</label>
+                        <p class="text-sm font-medium"><%= formatDate(employee.hire_date) %></p>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-400 uppercase">Lương cơ bản</label>
+                        <p class="text-sm font-bold text-primary"><%= formatCurrency(employee.salary) %></p>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-400 uppercase">Xếp hạng hiệu quả</label>
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-black text-orange-500">A+</span>
+                            <div class="flex text-orange-400">
+                                <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">star</span>
+                                <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1">star</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="text-xs font-bold text-slate-400 uppercase">Ghi chú từ quản lý</label>
+                    <div class="w-full bg-slate-50 dark:bg-slate-800 border-none rounded-lg text-sm p-3 min-h-[100px] text-slate-600 dark:text-slate-300 italic">
+                        Nhân viên có thái độ làm việc tốt, nhiệt tình hỗ trợ khách hàng. Cần tập trung thêm vào kỹ năng xử lý đơn hàng phức tạp trên hệ thống POS mới.
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Side Column -->
+        <div class="space-y-6">
+            <!-- Account Management -->
+            <section class="bg-white dark:bg-slate-900 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+                <div class="flex items-center gap-2 mb-6 border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <span class="material-symbols-outlined text-primary">manage_accounts</span>
+                    <h4 class="text-lg font-bold">QUẢN LÝ TÀI KHOẢN</h4>
+                </div>
+                <div class="space-y-3">
+                    <button class="w-full flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors">lock_reset</span>
+                            <span class="text-sm font-bold">Đặt lại mật khẩu</span>
+                        </div>
+                        <span class="material-symbols-outlined text-slate-300">chevron_right</span>
+                    </button>
+                    <button class="w-full flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary transition-colors">history</span>
+                            <span class="text-sm font-bold">Nhật ký hoạt động</span>
+                        </div>
+                        <span class="material-symbols-outlined text-slate-300">chevron_right</span>
+                    </button>
+                    <button class="w-full flex items-center justify-between p-3 rounded-lg bg-red-50 dark:bg-red-900/10 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors group text-left">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined">block</span>
+                            <span class="text-sm font-bold">Khóa tài khoản</span>
+                        </div>
+                        <span class="material-symbols-outlined opacity-50">chevron_right</span>
+                    </button>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+  const deleteBtn = document.getElementById('delete-employee-btn');
+  if (deleteBtn) {
+    deleteBtn.addEventListener('click', async () => {
+      const confirmDelete = confirm('BẠN CÓ CHẮC CHẮN MUỐN XÓA NHÂN VIÊN NÀY?\n\nLưu ý: Hành động này sẽ xóa vĩnh viễn hồ sơ và tài khoản đăng nhập (HARD DELETE), không thể khôi phục.');
+      
+      if (confirmDelete) {
+        try {
+          deleteBtn.disabled = true;
+          deleteBtn.innerHTML = '<span class="material-symbols-outlined text-lg animate-spin text-red-500">sync</span> Đang xóa...';
+          
+          const response = await fetch('/admin/employees/<%= employee.employee_id %>', {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+
+          const result = await response.json();
+          if (result.success) {
+            alert('Đã xóa nhân viên vĩnh viễn thành công!');
+            window.location.href = '/admin/employees';
+          } else {
+            alert('Lỗi: ' + result.message);
+            deleteBtn.disabled = false;
+            deleteBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">delete</span><span>Xóa hồ sơ</span>';
+          }
+        } catch (error) {
+          console.error('Delete error:', error);
+          alert('Đã xảy ra lỗi hệ thống khi xóa.');
+          deleteBtn.disabled = false;
+          deleteBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">delete</span><span>Xóa hồ sơ</span>';
+        }
+      }
+    });
+  }
+</script>

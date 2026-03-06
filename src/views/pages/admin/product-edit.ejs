@@ -1,0 +1,453 @@
+
+<% 
+    // Group variants by color to populate the dynamic form
+    const colorGroups = {};
+    if (product.variants && product.variants.length > 0) {
+        product.variants.forEach(v => {
+            if (!colorGroups[v.color]) {
+                colorGroups[v.color] = {
+                    color: v.color,
+                    color_code: v.color_code || '#000000',
+                    image: v.image,
+                    price: v.unique_price,
+                    sizes: []
+                };
+            }
+            colorGroups[v.color].sizes.push({
+                name: v.size,
+                stock: v.stock ? v.stock.quantity : 0,
+                price: v.unique_price
+            });
+
+        });
+    }
+    const colorList = Object.values(colorGroups);
+%>
+
+<div id="edit-product-page" class="p-8 max-w-5xl mx-auto space-y-6" data-variants='<%- JSON.stringify(colorList).replace(/'/g, "&#39;") %>'>
+    <!-- Title Section -->
+    <div class="flex flex-col gap-1">
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Chỉnh sửa sản phẩm</h2>
+        <p class="text-slate-500 text-sm">Cập nhật thông tin cho sản phẩm: <span class="font-bold text-slate-700 dark:text-white"><%= product.product_name %></span></p>
+    </div>
+
+    <form id="product-form" action="/admin/products/<%= product.product_id %>/update" method="POST" enctype="multipart/form-data">
+        <!-- Block 1: Basic Info -->
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+            <h3 class="text-base font-bold mb-6 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">info</span>
+                Thông tin cơ bản
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tên sản phẩm *</label>
+                    <input name="name" value="<%= product.product_name %>" required class="w-full rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100" placeholder="Ví dụ: Áo phông Cotton Unisex Premium" type="text"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Giá cơ bản (VNĐ) *</label>
+                    <input name="basePrice" value="<%= product.base_price %>" required class="w-full rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100" placeholder="0" type="number"/>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Danh mục</label>
+                    <select name="categoryId" class="w-full rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100">
+                        <option value="">Chọn danh mục</option>
+                        <% categories.forEach(category => { %>
+                            <option value="<%= category.category_id %>" <%= product.category_id === category.category_id ? 'selected' : '' %>><%= category.category_name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Mô tả sản phẩm</label>
+                    <textarea name="description" rows="5" class="w-full rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2.5 text-sm text-slate-900 dark:text-slate-100" placeholder="Nhập chi tiết về chất liệu, kiểu dáng, hướng dẫn bảo quản..."><%= product.description %></textarea>
+                </div>
+            </div>
+        </section>
+
+        <!-- Block 2: General Images -->
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+            <h3 class="text-base font-bold mb-6 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">image</span>
+                Hình ảnh chung (Thumbnail & Album)
+            </h3>
+            <p class="text-xs text-amber-600 mb-4">* Lưu ý: Nếu bạn tải ảnh mới lên, toàn bộ ảnh cũ của sản phẩm này sẽ bị thay thế.</p>
+            
+            <label for="album-input" class="w-full border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-xl p-8 flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer mb-6 relative block">
+                <span class="material-symbols-outlined text-4xl text-slate-400 mb-2 pointer-events-none">cloud_upload</span>
+                <p class="text-sm font-semibold text-slate-700 dark:text-slate-300 pointer-events-none">Kéo và thả hoặc nhấn để chọn ảnh mới</p>
+                <p class="text-xs text-slate-500 mt-1 pointer-events-none">Hỗ trợ JPG, PNG (Để trống nếu không muốn thay đổi ảnh)</p>
+            </label>
+            <input type="file" id="album-input" name="album" multiple accept="image/*" class="sr-only">
+            
+            <input type="hidden" name="thumbnailUrl" id="thumbnail-url" value="<%= product.images.find(img => img.is_thumbnail)?.image_url %>">
+            <input type="hidden" name="thumbnailIndex" id="thumbnail-index" value="-1">
+
+            <div id="album-preview" class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                <% if (product.images && product.images.length > 0) { %>
+                    <% product.images.forEach((img, idx) => { %>
+                        <% const isMain = img.is_thumbnail; %>
+                        <div id="old-img-container-<%= idx %>" 
+                             class="thumbnail-card relative group aspect-square rounded-lg overflow-hidden border-2 <%= isMain ? 'border-primary' : 'border-slate-200 dark:border-slate-700' %> bg-slate-100 dark:bg-slate-800 cursor-pointer"
+                             onclick="selectThumbnail('old', '<%= img.image_url %>', -1, this)">
+                            <img src="<%= img.image_url %>" class="w-full h-full object-cover">
+                            <div class="absolute top-1 left-1 flex flex-col gap-1">
+                                <span class="bg-black/50 text-[10px] text-white px-1.5 rounded-sm w-fit">Ảnh cũ</span>
+                                <span class="thumbnail-badge px-1.5 py-0.5 rounded text-[10px] font-bold text-white bg-primary <%= isMain ? '' : 'hidden' %>">Ảnh bìa</span>
+                            </div>
+                            
+                            <!-- Overlay actions -->
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex flex-col items-center justify-center transition-all">
+                                <p class="text-[10px] font-bold text-white uppercase tracking-wider bg-black/60 px-2 py-1 rounded mb-2">Đặt làm bìa</p>
+                                <button type="button" 
+                                    data-idx="<%= idx %>" data-url="<%= img.image_url %>"
+                                    class="btn-remove-old-img bg-red-500 hover:bg-red-600 p-1.5 rounded-full text-white shadow-lg shadow-red-500/20 active:scale-95 transition-all">
+                                    <span class="material-symbols-outlined text-sm font-bold">delete</span>
+                                </button>
+                            </div>
+                        </div>
+                    <% }) %>
+                <% } %>
+            </div>
+            
+            <!-- Container for new previews -->
+            <div id="new-album-preview" class="grid grid-cols-2 sm:grid-cols-5 gap-4 mt-4"></div>
+
+            <!-- Hidden field to store URLs of images to be removed -->
+            <div id="removed-images-container"></div>
+        </section>
+
+
+        <!-- Block 3: Product Variants -->
+        <section class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 mb-6">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-base font-bold flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">palette</span>
+                    Biến thể sản phẩm (Màu sắc & Kích cỡ)
+                </h3>
+                <button type="button" id="btn-add-color-variant" class="text-primary text-sm font-bold flex items-center gap-1 hover:underline">
+                    <span class="material-symbols-outlined text-sm pointer-events-none">add_circle</span>
+                    Thêm màu sắc mới
+                </button>
+            </div>
+
+            <div id="variants-container" class="space-y-6">
+                <!-- Color variants will be injected here via script -->
+            </div>
+        </section>
+
+        <!-- Block 4: Final Actions -->
+        <div class="flex items-center justify-end gap-4 pt-4 pb-12">
+            <a href="/admin/products" class="px-8 py-3 border border-slate-200 dark:border-slate-700 rounded-lg text-sm font-bold hover:bg-white dark:hover:bg-slate-800 transition-colors text-slate-700 dark:text-slate-300">Hủy bỏ</a>
+            <button type="submit" class="px-12 py-3 bg-primary text-white rounded-lg text-sm font-bold hover:bg-primary/90 transition-shadow shadow-md ring-2 ring-primary/20">Cập nhật sản phẩm</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Initial data from server
+    const pageContainer = document.getElementById('edit-product-page');
+    const initialVariants = JSON.parse(pageContainer.dataset.variants || '[]');
+
+    // Function to handle removing existing images (moved to delegation)
+    function addOldImageToRemovedList(url) {
+        const removedContainer = document.getElementById('removed-images-container');
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'removedImages[]';
+        input.value = url;
+        removedContainer.appendChild(input);
+    }
+
+    // Thumbnail selection logic
+    function selectThumbnail(type, url, index, element) {
+        // Update hidden inputs
+        const urlInput = document.getElementById('thumbnail-url');
+        const indexInput = document.getElementById('thumbnail-index');
+        
+        if (type === 'old') {
+            urlInput.value = url;
+            indexInput.value = -1;
+        } else {
+            urlInput.value = '';
+            indexInput.value = index;
+        }
+        
+        // Reset all cards' styles
+        document.querySelectorAll('.thumbnail-card').forEach(card => {
+            card.classList.remove('border-primary');
+            card.classList.add('border-slate-200', 'dark:border-slate-700');
+            card.querySelector('.thumbnail-badge').classList.add('hidden');
+        });
+        
+        // Highlight selected
+        element.classList.remove('border-slate-200', 'dark:border-slate-700');
+        element.classList.add('border-primary');
+        element.querySelector('.thumbnail-badge').classList.remove('hidden');
+    }
+
+    // Initialize Album Input Event Listener
+    document.addEventListener('DOMContentLoaded', () => {
+        const albumInput = document.getElementById('album-input');
+        if (albumInput) {
+            albumInput.addEventListener('change', function() {
+                const container = document.getElementById('new-album-preview');
+                container.innerHTML = '';
+                if (this.files && this.files.length > 0) {
+                    for (let i = 0; i < this.files.length; i++) {
+                        const file = this.files[i];
+                        const url = URL.createObjectURL(file);
+                        const div = document.createElement('div');
+                        div.className = 'thumbnail-card relative group aspect-square rounded-lg overflow-hidden border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 cursor-pointer';
+                        div.dataset.index = i;
+                        
+                        div.innerHTML = `
+                            <img src="${url}" class="w-full h-full object-cover">
+                            <div class="absolute top-1 left-1 flex flex-col gap-1">
+                                <span class="bg-primary text-[10px] text-white px-1.5 rounded-sm w-fit">Ảnh mới</span>
+                                <span class="thumbnail-badge px-1.5 py-0.5 rounded text-[10px] font-bold text-white bg-primary hidden">Ảnh bìa</span>
+                            </div>
+                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-all">
+                                <p class="text-[10px] font-bold text-white uppercase tracking-wider bg-black/60 px-2 py-1 rounded">Đặt làm bìa</p>
+                            </div>
+                        `;
+                        
+                        div.addEventListener('click', function() {
+                            selectThumbnail('new', '', this.dataset.index, this);
+                        });
+                        
+                        container.appendChild(div);
+                    }
+                }
+            });
+        }
+
+        
+        // Render initial variants
+        if (initialVariants.length > 0) {
+            initialVariants.forEach(v => {
+                addColorVariant(v);
+            });
+        } else {
+            addColorVariant();
+        }
+    });
+
+    // Dynamic Variants Management
+    let colorCount = 0;
+
+    function addColorVariant(initialData = null) {
+        const currentIdx = colorCount;
+        const variantId = `variant-${currentIdx}`;
+        const container = document.getElementById('variants-container');
+        
+        const colorName = initialData ? initialData.color : '';
+        const colorCode = initialData ? initialData.color_code : '#000000';
+        const colorPrice = initialData ? initialData.price : '';
+        const currentImg = initialData ? initialData.image : '';
+
+        const variantHtml = `
+            <div id="${variantId}" class="border border-slate-200 dark:border-slate-800 rounded-xl p-6 bg-slate-50/30 dark:bg-slate-800/20">
+                <div class="flex flex-wrap gap-6 mb-6">
+                    <div class="flex-1 min-w-[150px]">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Tên màu</label>
+                        <input name="variants[${currentIdx}][color]" value="${colorName}" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2 text-sm text-slate-900 dark:text-slate-100" placeholder="Ví dụ: Đen, Trắng..." type="text"/>
+                    </div>
+                    <div class="w-20">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Màu hiển thị</label>
+                        <input name="variants[${currentIdx}][color_code]" type="color" value="${colorCode}" class="w-full h-9 rounded cursor-pointer border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"/>
+                    </div>
+                    <div class="flex-1 min-w-[180px]">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Giá chung cho màu này</label>
+                        <input name="variants[${currentIdx}][price]" value="${colorPrice}" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-primary focus:border-primary px-4 py-2 text-sm text-slate-900 dark:text-slate-100" placeholder="Giá cơ bản" type="number"/>
+                    </div>
+                    <div class="flex-1 min-w-[240px]">
+                        <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Ảnh theo màu</label>
+                        <div class="flex items-center gap-2">
+                            <label for="input-${variantId}" 
+                                 class="size-12 rounded border-2 border-dashed border-slate-200 dark:border-slate-700 flex items-center justify-center bg-white dark:bg-slate-800 cursor-pointer overflow-hidden relative m-0 group">
+                                <span class="material-symbols-outlined text-slate-400 text-base pointer-events-none">add</span>
+                <div id="preview-${variantId}" class="absolute inset-0 ${currentImg ? '' : 'hidden'} border border-primary overflow-hidden bg-white group z-10">
+                    ${currentImg ? `
+                        <img src="${currentImg}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer delete-variant-img-btn">
+                            <span class="material-symbols-outlined text-white text-sm font-bold">delete</span>
+                        </div>
+                    ` : ''}
+                </div>
+            </label>
+            <input type="file" id="input-${variantId}" name="variant_images_${currentIdx + 1}" accept="image/*" class="sr-only">
+            <input type="hidden" id="current-img-input-${variantId}" name="variants[${currentIdx}][current_image]" value="${currentImg}">
+
+            <span class="text-xs text-slate-500 italic">${currentImg ? 'Nhấn để đổi ảnh' : 'Nhấn để tải lên'}</span>
+        </div>
+    </div>
+    <button type="button" data-variant-id="${variantId}" class="btn-delete-variant p-2 text-slate-400 hover:text-red-500 transition-colors">
+        <span class="material-symbols-outlined pointer-events-none">delete</span>
+    </button>
+</div>
+
+<div class="space-y-3">
+    <div class="flex items-center justify-between">
+        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-widest">Cấu hình Kích cỡ & Tồn kho</p>
+        <button type="button" data-variant-id="${variantId}" data-color-idx="${currentIdx}" class="btn-add-size text-xs font-bold text-primary hover:bg-primary/5 px-3 py-1 rounded transition-colors">
+            + Thêm kích cỡ
+        </button>
+    </div>
+    <div class="overflow-hidden border border-slate-200 dark:border-slate-800 rounded-lg bg-white dark:bg-slate-900">
+        <table class="w-full text-left text-sm border-collapse">
+            <thead class="bg-slate-50 dark:bg-slate-800/50">
+                <tr>
+                    <th class="px-4 py-2 font-semibold text-slate-600 dark:text-slate-400 w-1/4">Kích cỡ</th>
+                    <th class="px-4 py-2 font-semibold text-slate-600 dark:text-slate-400 w-1/4">Số lượng (Kho)</th>
+                    <th class="px-4 py-2 font-semibold text-slate-600 dark:text-slate-400 w-1/4">Giá riêng</th>
+                    <th class="px-4 py-2 text-right"></th>
+                </tr>
+            </thead>
+            <tbody id="sizes-container-${variantId}" class="divide-y divide-slate-100 dark:divide-slate-800">
+                <!-- Sizes for this color will be added here -->
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+`;
+        container.insertAdjacentHTML('beforeend', variantHtml);
+        
+        // Add sizes
+        if (initialData && initialData.sizes && initialData.sizes.length > 0) {
+            initialData.sizes.forEach(s => {
+                addSizeToVariant(variantId, currentIdx, s);
+            });
+        } else {
+            addSizeToVariant(variantId, currentIdx);
+        }
+        
+        colorCount++;
+
+        // Helper to setup delete logic
+        const setupDeleteLogic = (pDiv, fileInput, hiddenInput) => {
+            const btn = pDiv.querySelector('.delete-variant-img-btn');
+            if (btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault(); e.stopPropagation();
+                    fileInput.value = '';
+                    if (hiddenInput) hiddenInput.value = '';
+                    pDiv.innerHTML = '';
+                    pDiv.classList.add('hidden');
+                });
+            }
+        };
+
+        // Attach event listener for variant image upload
+        const input = document.getElementById(`input-${variantId}`);
+        const previewDiv = document.getElementById(`preview-${variantId}`);
+        const currentImgInput = document.getElementById(`current-img-input-${variantId}`);
+        
+        if (input && previewDiv) {
+            // Setup for initial image if exists
+            setupDeleteLogic(previewDiv, input, currentImgInput);
+
+            input.addEventListener('change', function() {
+                if (this.files && this.files[0]) {
+                    const url = URL.createObjectURL(this.files[0]);
+                    previewDiv.innerHTML = `
+                        <img src="${url}" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity cursor-pointer delete-variant-img-btn">
+                            <span class="material-symbols-outlined text-white text-sm font-bold">delete</span>
+                        </div>
+                    `;
+                    previewDiv.classList.remove('hidden');
+                    setupDeleteLogic(previewDiv, input, currentImgInput);
+                }
+            });
+        }
+    }
+
+    function addSizeToVariant(variantId, colorIdx, initialSize = null) {
+        const sizesContainer = document.getElementById(`sizes-container-${variantId}`);
+        const sizeRow = document.createElement('tr');
+        const timestamp = initialSize ? Math.random().toString(36).substr(2, 9) : Date.now();
+        
+        const sizeName = initialSize ? initialSize.name : 'S';
+        const stock = initialSize ? initialSize.stock : 0;
+        const price = initialSize ? initialSize.price : '';
+
+        sizeRow.innerHTML = `
+            <td class="px-4 py-3">
+                <select name="variants[${colorIdx}][sizes][${timestamp}][name]" class="w-full bg-transparent border-none dark:bg-slate-800 dark:text-slate-100 p-0 focus:ring-0 text-sm font-medium text-slate-900 dark:text-slate-100">
+                    <option value="S" ${sizeName === 'S' ? 'selected' : ''}>Small (S)</option>
+                    <option value="M" ${sizeName === 'M' ? 'selected' : ''}>Medium (M)</option>
+                    <option value="L" ${sizeName === 'L' ? 'selected' : ''}>Large (L)</option>
+                    <option value="XL" ${sizeName === 'XL' ? 'selected' : ''}>Extra Large (XL)</option>
+                    <option value="XXL" ${sizeName === 'XXL' ? 'selected' : ''}>XX Large (XXL)</option>
+                    <option value="one-size" ${sizeName === 'one-size' ? 'selected' : ''}>Freesize</option>
+                </select>
+            </td>
+            <td class="px-4 py-3">
+                <input name="variants[${colorIdx}][sizes][${timestamp}][stock]" value="${stock}" class="w-full bg-transparent border-none p-0 focus:ring-0 text-sm text-slate-900 dark:text-slate-100" type="number" placeholder="0" min="0"/>
+            </td>
+            <td class="px-4 py-3">
+                <input name="variants[${colorIdx}][sizes][${timestamp}][price]" value="${price}" class="w-full bg-transparent border-none p-0 focus:ring-0 text-sm italic font-bold text-primary" type="number" placeholder="Theo giá màu/cơ bản" min="0"/>
+            </td>
+            <td class="px-4 py-3 text-right">
+                <button type="button" class="btn-delete-size text-slate-300 hover:text-red-500 transition-colors">
+                    <span class="material-symbols-outlined text-lg pointer-events-none">close</span>
+                </button>
+            </td>
+        `;
+        sizesContainer.appendChild(sizeRow);
+    }
+
+    // Event Delegation
+    document.addEventListener('click', function(e) {
+        // Add color variant
+        if (e.target.closest('#btn-add-color-variant')) addColorVariant();
+        
+        // Add size to color
+        const btnAddSize = e.target.closest('.btn-add-size');
+        if (btnAddSize) addSizeToVariant(btnAddSize.dataset.variantId, btnAddSize.dataset.colorIdx);
+        
+        // Delete color variant
+        const btnDeleteVariant = e.target.closest('.btn-delete-variant');
+        if (btnDeleteVariant) {
+            const variantEl = document.getElementById(btnDeleteVariant.dataset.variantId);
+            if (variantEl) variantEl.remove();
+        }
+        
+        // Delete size
+        const btnDeleteSize = e.target.closest('.btn-delete-size');
+        if (btnDeleteSize) {
+            const row = btnDeleteSize.closest('tr');
+            if (row) row.remove();
+        }
+
+        // Remove old album image
+        const btnRemoveOldImg = e.target.closest('.btn-remove-old-img');
+        if (btnRemoveOldImg) {
+            const idx = btnRemoveOldImg.dataset.idx;
+            const url = btnRemoveOldImg.dataset.url;
+            const container = document.getElementById(`old-img-container-${idx}`);
+            if (container) {
+                container.classList.add('hidden');
+                addOldImageToRemovedList(url);
+            }
+        }
+    });
+
+    // Validations (Keep same as create)
+    const productForm = document.getElementById('product-form');
+    if (productForm) {
+        productForm.addEventListener('submit', function(e) {
+            let errors = [];
+            if (!this.name.value.trim()) errors.push("Tên sản phẩm không được trống");
+            if (this.basePrice.value <= 0) errors.push("Giá phải lớn hơn 0");
+            
+            const variantContainers = document.querySelectorAll('#variants-container > div');
+            if (variantContainers.length === 0) errors.push("Cần ít nhất 1 màu sắc");
+
+            if (errors.length > 0) {
+                e.preventDefault();
+                showToast("Vui lòng kiểm tra lại thông tin:\n" + errors.map(err => `• ${err}`).join('\n'), "error");
+            }
+        });
+    }
+</script>
