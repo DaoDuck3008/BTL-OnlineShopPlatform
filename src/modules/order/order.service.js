@@ -1,4 +1,4 @@
-import db from '../models/index.js';
+import db from '../../core/models/index.js';
 const { Order, OrderItem, Payment, User, ProductVariant, Product } = db;
 const { Op } = db.Sequelize;
 

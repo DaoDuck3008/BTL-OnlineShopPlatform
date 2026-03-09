@@ -1,6 +1,6 @@
 import express from 'express';
-import db from '../models/index.js';
-import locationController from '../controllers/location.controller.js';
+import db from '../../core/models/index.js';
+import locationController from '../order/location.controller.js';
 
 const router = express.Router();
 const { sequelize } = db;
@@ -22,7 +22,7 @@ router.get("/", async (req, res) => {
     dbError = err.message;
   }
 
-  res.render("pages/home", {
+  res.render("home", {
     title: "ClothingShop — Server Test",
     dbStatus,
     dbError,

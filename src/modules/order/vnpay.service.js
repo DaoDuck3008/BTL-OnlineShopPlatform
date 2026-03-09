@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import qs from 'qs';
-import env from '../config/env.config.js';
+import env from '../../core/config/env.config.js';
 
 class VnpayService {
     /**

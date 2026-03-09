@@ -1,8 +1,8 @@
 import express from 'express';
-import checkoutController from '../controllers/checkout.controller.js';
-import { authenticate } from '../middlewares/auth.middleware.js';
-import { validate } from '../middlewares/validate.middleware.js';
-import { orderSchema } from '../validations/order.validation.js';
+import checkoutController from './checkout.controller.js';
+import { authenticate } from '../../core/middlewares/auth.middleware.js';
+import { validate } from '../../core/middlewares/validate.middleware.js';
+import { orderSchema } from '../../core/validations/order.validation.js';
 
 const router = express.Router();
 

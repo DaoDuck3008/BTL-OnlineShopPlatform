@@ -1,4 +1,4 @@
-import employeeService from '../services/employee.service.js';
+import employeeService from './employee.service.js';
 
 const renderEmployees = async (req, res) => {
   try {
@@ -11,7 +11,7 @@ const renderEmployees = async (req, res) => {
       status,
     });
 
-    res.render('pages/admin/employee-management', {
+    res.render('employee-management', {
       title: 'Quản lý nhân viên',
       user: req.user,
       layout: 'layouts/admin',
@@ -34,7 +34,7 @@ const renderEmployees = async (req, res) => {
 };
 
 const renderCreateEmployee = (req, res) => {
-  res.render('pages/admin/employee-create', {
+  res.render('employee-create', {
     title: 'Thêm mới nhân viên',
     user: req.user,
     layout: 'layouts/admin',
@@ -63,7 +63,7 @@ const renderEmployeeDetail = async (req, res) => {
       return res.redirect('/admin/employees');
     }
 
-    res.render('pages/admin/employee-detail', {
+    res.render('employee-detail', {
       title: `Chi tiết: ${employee.full_name}`,
       user: req.user,
       layout: 'layouts/admin',
@@ -86,7 +86,7 @@ const renderEditEmployee = async (req, res) => {
       return res.redirect('/admin/employees');
     }
 
-    res.render('pages/admin/employee-edit', {
+    res.render('employee-edit', {
       title: `Chỉnh sửa: ${employee.full_name}`,
       user: req.user,
       layout: 'layouts/admin',

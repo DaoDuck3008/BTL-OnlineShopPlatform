@@ -1,4 +1,4 @@
-import db from '../models/index.js';
+import db from '../../core/models/index.js';
 import { Op } from 'sequelize';
 import { v4 as uuidv4 } from 'uuid';
 import bcrypt from 'bcrypt';

@@ -1,4 +1,4 @@
-import orderService from '../services/order.service.js';
+import orderService from './order.service.js';
 
 const renderOrders = async (req, res) => {
   try {
@@ -16,7 +16,7 @@ const renderOrders = async (req, res) => {
 
     const stats = await orderService.getTodayOrderStats();
 
-    res.render('pages/admin/order-manage', {
+    res.render('order-manage', {
       title: 'Quản lý đơn hàng',
       user: req.user,
       layout: 'layouts/admin',
@@ -75,7 +75,7 @@ const renderOrderDetail = async (req, res) => {
       return res.redirect('/admin/orders');
     }
 
-    res.render('pages/admin/order-detail', {
+    res.render('order-detail', {
       title: `Chi tiết đơn hàng: ${order.order_code}`,
       user: req.user,
       layout: 'layouts/admin',

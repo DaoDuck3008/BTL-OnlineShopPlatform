@@ -10,22 +10,22 @@ import expressLayouts from 'express-ejs-layouts';
 import cookieParser from 'cookie-parser';
 import session from 'express-session';
 import flash from 'connect-flash';
-import env from './config/env.config.js';
+import env from './core/config/env.config.js';
 
 // Routes
-import webRoute from './routes/web.route.js';
-import authRoute from './routes/auth.route.js';
-import cartRoute from './routes/cart.route.js';
-import productRoute from './routes/product.route.js';
-import adminRoute from './routes/admin.route.js';
-import checkoutRoute from './routes/checkout.route.js';
+import webRoute from './modules/home/home.route.js';
+import authRoute from './modules/auth/auth.route.js';
+import cartRoute from './modules/order/cart.route.js';
+import productRoute from './modules/product/product.route.js';
+import adminRoute from './modules/admin/admin.route.js';
+import checkoutRoute from './modules/order/checkout.route.js';
 
 // Middlewares
 import {
   notFoundHandler,
   errorHandler,
-} from './middlewares/error.middleware.js';
-import { optionalAuthenticate } from './middlewares/auth.middleware.js';
+} from './core/middlewares/error.middleware.js';
+import { optionalAuthenticate } from './core/middlewares/auth.middleware.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -106,7 +106,15 @@ app.get("/favicon.ico", (req, res) => res.status(204).end());
 // View Engine: EJS + Layouts
 // ==============================
 app.set("view engine", "ejs");
-app.set("views", path.join(__dirname, "views"));
+app.set("views", [
+  path.join(__dirname, "views"),
+  path.join(__dirname, "modules/home/views"),
+  path.join(__dirname, "modules/auth/views"),
+  path.join(__dirname, "modules/product/views"),
+  path.join(__dirname, "modules/order/views"),
+  path.join(__dirname, "modules/admin/views"),
+  path.join(__dirname, "modules/staff/views"),
+]);
 app.use(expressLayouts);
 app.set("layout", "layouts/main");
 app.set("layout extractScripts", true);

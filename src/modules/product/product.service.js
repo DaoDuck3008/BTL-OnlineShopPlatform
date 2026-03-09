@@ -1,7 +1,7 @@
 import fs from 'fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import db from '../models/index.js';
+import db from '../../core/models/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -30,7 +30,7 @@ class ProductService {
 
       // 2. Xử lý Ảnh tổng quát (album)
       const albumFiles = files.filter(f => f.fieldname === 'album');
-      const productImagesPath = path.join(__dirname, '../public/uploads/product-images');
+      const productImagesPath = path.join(__dirname, '../../public/uploads/product-images');
       await fs.mkdir(productImagesPath, { recursive: true });
 
       for (let i = 0; i < albumFiles.length; i++) {
@@ -51,7 +51,7 @@ class ProductService {
       const variantList = Array.isArray(variants) ? variants : (variants ? [variants] : []);
       
       if (variantList.length > 0) {
-        const variantImagesPath = path.join(__dirname, '../public/uploads/product-variants');
+        const variantImagesPath = path.join(__dirname, '../../public/uploads/product-variants');
         await fs.mkdir(variantImagesPath, { recursive: true });
 
         for (let i = 0; i < variantList.length; i++) {
@@ -139,7 +139,7 @@ class ProductService {
       // Xóa file vật lý của các ảnh bị loại bỏ
       if (removedImages) {
         for (const url of removedImages) {
-          const fullPath = path.join(__dirname, '../public', url);
+          const fullPath = path.join(__dirname, '../../public', url);
           try { await fs.unlink(fullPath); } catch (e) { console.warn('Không thể xóa file album:', fullPath); }
         }
       }
@@ -158,7 +158,7 @@ class ProductService {
       });
 
       // Lưu và thêm các ảnh mới upload
-      const productImagesPath = path.join(__dirname, '../public/uploads/product-images');
+      const productImagesPath = path.join(__dirname, '../../public/uploads/product-images');
       await fs.mkdir(productImagesPath, { recursive: true });
 
       const targetNewThumbIdx = parseInt(thumbnailIndex);
@@ -203,7 +203,7 @@ class ProductService {
       // Xóa file ảnh biến thể cũ (nhưng chỉ xóa nếu nó không nằm trong danh sách keptVariantImages)
       for (const v of oldVariants) {
         if (v.image && !keptVariantImages.includes(v.image)) {
-          const fullPath = path.join(__dirname, '../public', v.image);
+          const fullPath = path.join(__dirname, '../../public', v.image);
           try { await fs.unlink(fullPath); } catch (e) { console.warn('Không thể xóa file biến thể:', fullPath); }
         }
         // Luôn xóa Stock record cũ tương ứng
@@ -215,7 +215,7 @@ class ProductService {
 
       // Tạo các Biến thể mới
       if (variantList.length > 0) {
-        const variantImagesPath = path.join(__dirname, '../public/uploads/product-variants');
+        const variantImagesPath = path.join(__dirname, '../../public/uploads/product-variants');
         await fs.mkdir(variantImagesPath, { recursive: true });
 
         for (let i = 0; i < variantList.length; i++) {
@@ -383,7 +383,7 @@ class ProductService {
       // Xóa ảnh trong album
       for (const img of images) {
         if (img.image_url) {
-          const fullPath = path.join(__dirname, '../public', img.image_url);
+          const fullPath = path.join(__dirname, '../../public', img.image_url);
           try { await fs.unlink(fullPath); } catch (e) { console.warn('Không thể xóa file album:', fullPath); }
         }
       }
@@ -391,7 +391,7 @@ class ProductService {
       // Xóa ảnh của các biến thể
       const variantImages = [...new Set(variants.map(v => v.image).filter(Boolean))];
       for (const imgPath of variantImages) {
-        const fullPath = path.join(__dirname, '../public', imgPath);
+        const fullPath = path.join(__dirname, '../../public', imgPath);
         try { await fs.unlink(fullPath); } catch (e) { console.warn('Không thể xóa file biến thể:', fullPath); }
       }
 

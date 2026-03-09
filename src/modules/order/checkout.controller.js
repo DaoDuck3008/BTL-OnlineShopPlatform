@@ -1,5 +1,5 @@
-import checkoutService from '../services/checkout.service.js';
-import vnpayService from '../services/vnpay.service.js';
+import checkoutService from './checkout.service.js';
+import vnpayService from './vnpay.service.js';
 
 class CheckoutController {
     async renderCheckout(req, res) {
@@ -14,7 +14,7 @@ class CheckoutController {
 
             const checkoutData = await checkoutService.getCheckoutData(userId, itemIds);
             
-            res.render('pages/checkout', {
+            res.render('checkout', {
                 title: 'Thanh toán',
                 checkoutData,
                 itemIds: req.query.items,
@@ -36,7 +36,7 @@ class CheckoutController {
                 return res.redirect('/');
             }
             
-            res.render('pages/checkout-confirmation', {
+            res.render('checkout-confirmation', {
                 title: 'Xác nhận đơn hàng',
                 order,
                 layout: 'layouts/main'

@@ -1,13 +1,13 @@
 import express from 'express';
-import { authenticate } from '../middlewares/auth.middleware.js';
-import { adminOnly } from '../middlewares/role.middleware.js';
-import adminController from '../controllers/admin.controller.js';
-import orderController from '../controllers/order.controller.js';
-import employeeController from '../controllers/employee.controller.js';
+import { authenticate } from '../../core/middlewares/auth.middleware.js';
+import { adminOnly } from '../../core/middlewares/role.middleware.js';
+import adminController from './admin.controller.js';
+import orderController from '../order/order.controller.js';
+import employeeController from '../staff/employee.controller.js';
 
-import { validate } from '../middlewares/validate.middleware.js';
-import { createProductSchema } from '../validations/product.validation.js';
-import { uploadAny } from '../middlewares/upload.middleware.js';
+import { validate } from '../../core/middlewares/validate.middleware.js';
+import { createProductSchema } from '../../core/validations/product.validation.js';
+import { uploadAny } from '../../core/middlewares/upload.middleware.js';
 
 const router = express.Router();
 

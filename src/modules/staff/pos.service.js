@@ -1,5 +1,5 @@
-import db from '../models/index.js';
-import { generateOrderCode } from '../utils/order.util.js';
+import db from '../../core/models/index.js';
+import { generateOrderCode } from '../../core/utils/order.util.js';
 const { Product, ProductVariant, Stock, ProductImage, Category, Order, OrderItem, Payment } = db;
 
 class POSService {

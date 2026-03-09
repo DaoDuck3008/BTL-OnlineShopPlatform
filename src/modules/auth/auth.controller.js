@@ -1,15 +1,15 @@
-import authService from '../services/auth.service.js';
+import authService from './auth.service.js';
 
 
 
 const renderLogin = (req, res) => {
   const error = req.query.error || null;
-  res.render('pages/login', { title: 'Đăng nhập', error });
+  res.render('login', { title: 'Đăng nhập', error });
 };
 
 const renderRegister = (req, res) => {
   const error = req.query.error || null;
-  res.render('pages/register', { title: 'Đăng ký', error });
+  res.render('register', { title: 'Đăng ký', error });
 };
 
 

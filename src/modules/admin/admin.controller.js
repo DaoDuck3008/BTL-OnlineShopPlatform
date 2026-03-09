@@ -1,9 +1,9 @@
-import productService from '../services/product.service.js';
-import posService from '../services/pos.service.js';
-import categoryService from '../services/category.service.js';
+import productService from '../product/product.service.js';
+import posService from '../staff/pos.service.js';
+import categoryService from '../product/category.service.js';
 
 const renderDashboard = (req, res) => {
-  res.render('pages/admin/dashboard', { 
+  res.render('dashboard', { 
     title: 'Bảng điều khiển Quản trị',
     user: req.user,
     layout: 'layouts/admin'
@@ -13,7 +13,7 @@ const renderDashboard = (req, res) => {
 const renderPOS = async (req, res) => {
   try {
     const categories = await productService.getAllCategories();
-    res.render('pages/admin/pos', {
+    res.render('pos', {
       title: 'Máy POS Bán hàng',
       user: req.user,
       layout: 'layouts/admin',
@@ -64,7 +64,7 @@ const renderProducts = async (req, res) => {
 
     const categories = await productService.getAllCategories();
 
-    res.render('pages/admin/product-manage', {
+    res.render('product-manage', {
       title: 'Quản lý sản phẩm',
       user: req.user,
       layout: 'layouts/admin',
@@ -94,7 +94,7 @@ const renderCategories = async (req, res) => {
   try {
     const { keyword } = req.query;
     const categories = await categoryService.getAllCategories(keyword);
-    res.render('pages/admin/categories', {
+    res.render('categories', {
       title: 'Quản lý danh mục',
       user: req.user,
       layout: 'layouts/admin',
@@ -109,7 +109,7 @@ const renderCategories = async (req, res) => {
 };
 
 const renderCreateCategory = (req, res) => {
-  res.render('pages/admin/category-create', {
+  res.render('category-create', {
     title: 'Thêm mới danh mục',
     user: req.user,
     layout: 'layouts/admin'
@@ -137,7 +137,7 @@ const renderEditCategory = async (req, res) => {
       req.flash('error', 'Không tìm thấy danh mục');
       return res.redirect('/admin/products/categories');
     }
-    res.render('pages/admin/category-edit', {
+    res.render('category-edit', {
       title: 'Chỉnh sửa danh mục',
       user: req.user,
       layout: 'layouts/admin',
@@ -175,7 +175,7 @@ const deleteCategory = async (req, res) => {
 };
 
 const renderVariants = (req, res) => {
-  res.render('pages/admin/variants', {
+  res.render('variants', {
     title: 'Quản lý biến thể',
     user: req.user,
     layout: 'layouts/admin'
@@ -185,7 +185,7 @@ const renderVariants = (req, res) => {
 
 
 const renderUsers = (req, res) => {
-  res.render('pages/admin/user-manage', {
+  res.render('user-manage', {
     title: 'Quản lý người dùng',
     user: req.user,
     layout: 'layouts/admin',
@@ -196,7 +196,7 @@ const renderUsers = (req, res) => {
 const renderCreateProduct = async (req, res) => {
   try {
     const categories = await productService.getAllCategories();
-    res.render('pages/admin/product-create', {
+    res.render('product-create', {
       title: 'Thêm mới sản phẩm',
       layout: 'layouts/admin',
       categories: categories || []
@@ -238,7 +238,7 @@ const renderProductDetail = async (req, res) => {
       return res.redirect('/admin/products');
     }
 
-    res.render('pages/admin/product-detail', {
+    res.render('product-detail', {
       title: `Chi tiết: ${product.product_name}`,
       user: req.user,
       layout: 'layouts/admin',
@@ -262,7 +262,7 @@ const renderEditProduct = async (req, res) => {
       return res.redirect('/admin/products');
     }
 
-    res.render('pages/admin/product-edit', {
+    res.render('product-edit', {
       title: 'Chỉnh sửa sản phẩm',
       layout: 'layouts/admin',
       product,

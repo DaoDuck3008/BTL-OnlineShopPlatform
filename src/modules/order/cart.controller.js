@@ -1,4 +1,4 @@
-import cartService from '../services/cart.service.js';
+import cartService from './cart.service.js';
 
 const renderCart = async (req, res) => {
   try {
@@ -10,7 +10,7 @@ const renderCart = async (req, res) => {
     const cart = await cartService.getCartByUserId(req.user.id);
     const cartPlain = cart.get({ plain: true });
 
-    res.render('pages/cart', {
+    res.render('cart', {
       title: 'Giỏ hàng của bạn',
       cart: cartPlain,
       layout: 'layouts/main'

@@ -1,6 +1,6 @@
-import db from '../models/index.js';
-import { hashPassword, comparePassword } from '../utils/hash.util.js';
-import { generateToken } from '../utils/jwt.util.js';
+import db from '../../core/models/index.js';
+import { hashPassword, comparePassword } from '../../core/utils/hash.util.js';
+import { generateToken } from '../../core/utils/jwt.util.js';
 
 const { User, Role, Cart } = db;
 

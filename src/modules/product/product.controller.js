@@ -1,4 +1,4 @@
-import productService from "../services/product.service.js";
+import productService from "./product.service.js";
 
 const listProducts = async (req, res) => {
   try {
@@ -44,7 +44,7 @@ const listProducts = async (req, res) => {
       status: p.status,
     }));
 
-    res.render("pages/product-listing", {
+    res.render("product-listing", {
       title: "Tất cả sản phẩm",
       products: transformedProducts,
       categories: categories,
@@ -59,7 +59,7 @@ const listProducts = async (req, res) => {
     console.error("Error in listProducts:", error);
     res
       .status(500)
-      .render("pages/error", { message: "Có lỗi xảy ra khi tải sản phẩm" });
+      .render("error", { message: "Có lỗi xảy ra khi tải sản phẩm" });
   }
 };
 
@@ -71,7 +71,7 @@ const getProductDetail = async (req, res) => {
     if (!product) {
       return res
         .status(404)
-        .render("pages/error", { message: "Sản phẩm không tồn tại" });
+        .render("error", { message: "Sản phẩm không tồn tại" });
     }
 
     // Format tiền tệ VNĐ
@@ -101,7 +101,7 @@ const getProductDetail = async (req, res) => {
       productPlain.images?.find((img) => img.is_thumbnail)?.image_url ||
       productPlain.images?.[0]?.image_url;
 
-    res.render("pages/product-detail", {
+    res.render("product-detail", {
       title: productPlain.product_name,
       product: productPlain,
 
@@ -119,7 +119,7 @@ const getProductDetail = async (req, res) => {
     console.error("Error in getProductDetail:", error);
     res
       .status(500)
-      .render("pages/error", {
+      .render("error", {
         message: "Có lỗi xảy ra khi tải chi tiết sản phẩm",
       });
   }
